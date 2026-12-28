@@ -42,6 +42,8 @@ typedef struct {
     int32_t *physical_tag;
     uint64_t num_point_tags;
     int32_t *point_tag;
+    uint64_t num_embedded;
+    int32_t (*embedded)[2];
 } Curve;
 
 typedef struct {
@@ -51,6 +53,8 @@ typedef struct {
     int32_t *physical_tag;
     uint64_t num_curve_tags;
     int32_t *curve_tag;
+    uint64_t num_embedded;
+    int32_t (*embedded)[2];
 } Surface;
 
 typedef struct {
@@ -60,6 +64,8 @@ typedef struct {
     int32_t *physical_tag;
     uint64_t num_surface_tags;
     int32_t *surface_tag;
+    uint64_t num_embedded;
+    int32_t (*embedded)[2];
 } Volume;
 
 typedef struct {
@@ -135,7 +141,7 @@ typedef struct {
 static int read_format(Gmsh *gmsh, MPI_File file)
 {
     parse_ascii(file, &gmsh->format.version, 1, MPI_DOUBLE);
-    if (!is_close(gmsh->format.version, 4.1)) {
+    if (!is_close(gmsh->format.version, 4.2)) {
         teal_error("unsupported version (%g)", gmsh->format.version);
     }
 
@@ -217,6 +223,14 @@ static void read_curves(Gmsh *gmsh, MPI_File file, int mode)
         int32_t *point_tag = teal_calloc(num_point_tags, sizeof(*point_tag));
         parse(file, point_tag, num_point_tags, MPI_INT32_T, mode);
         curve[i].point_tag = point_tag;
+
+        parse(file, &curve[i].num_embedded, 1, MPI_UINT64_T, mode);
+        assert(curve[i].num_embedded <= INT_MAX);
+        int num_embedded = (int)curve[i].num_embedded;
+
+        int32_t (*embedded)[2] = teal_calloc(num_embedded, sizeof(*embedded));
+        parse(file, embedded, num_embedded * 2, MPI_INT32_T, mode);
+        curve[i].embedded = embedded;
     }
     gmsh->entities.curve = curve;
 }
@@ -249,6 +263,14 @@ static void read_surfaces(Gmsh *gmsh, MPI_File file, int mode)
         int32_t *curve_tag = teal_calloc(num_curve_tags, sizeof(*curve_tag));
         parse(file, curve_tag, num_curve_tags, MPI_INT32_T, mode);
         surface[i].curve_tag = curve_tag;
+
+        parse(file, &surface[i].num_embedded, 1, MPI_UINT64_T, mode);
+        assert(surface[i].num_embedded <= INT_MAX);
+        int num_embedded = (int)surface[i].num_embedded;
+
+        int32_t (*embedded)[2] = teal_calloc(num_embedded, sizeof(*embedded));
+        parse(file, embedded, num_embedded * 2, MPI_INT32_T, mode);
+        surface[i].embedded = embedded;
     }
     gmsh->entities.surface = surface;
 }
@@ -281,6 +303,14 @@ static void read_volumes(Gmsh *gmsh, MPI_File file, int mode)
         int32_t *surface_tag = teal_calloc(num_surface_tags, sizeof(*surface_tag));
         parse(file, surface_tag, num_surface_tags, MPI_INT32_T, mode);
         volume[i].surface_tag = surface_tag;
+
+        parse(file, &volume[i].num_embedded, 1, MPI_UINT64_T, mode);
+        assert(volume[i].num_embedded <= INT_MAX);
+        int num_embedded = (int)volume[i].num_embedded;
+
+        int32_t (*embedded)[2] = teal_calloc(num_embedded, sizeof(*embedded));
+        parse(file, embedded, num_embedded * 2, MPI_INT32_T, mode);
+        volume[i].embedded = embedded;
     }
     gmsh->entities.volume = volume;
 }
@@ -517,18 +547,21 @@ static void gmsh_deinit(Gmsh *gmsh)
     for (uint64_t i = 0; i < gmsh->entities.num_curves; i++) {
         teal_free(gmsh->entities.curve[i].physical_tag);
         teal_free(gmsh->entities.curve[i].point_tag);
+        teal_free(gmsh->entities.curve[i].embedded);
     }
     teal_free(gmsh->entities.curve);
 
     for (uint64_t i = 0; i < gmsh->entities.num_surfaces; i++) {
         teal_free(gmsh->entities.surface[i].physical_tag);
         teal_free(gmsh->entities.surface[i].curve_tag);
+        teal_free(gmsh->entities.surface[i].embedded);
     }
     teal_free(gmsh->entities.surface);
 
     for (uint64_t i = 0; i < gmsh->entities.num_volumes; i++) {
         teal_free(gmsh->entities.volume[i].physical_tag);
         teal_free(gmsh->entities.volume[i].surface_tag);
+        teal_free(gmsh->entities.volume[i].embedded);
     }
     teal_free(gmsh->entities.volume);
 
