@@ -2,3 +2,5 @@ obj
 bin
 *.vtkhdf
 *.msh
+ext/*
+!ext/install.sh

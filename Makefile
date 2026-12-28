@@ -1,18 +1,17 @@
 # compiler
 CC = gcc
-MPICC = OMPI_CC=$(CC) mpicc
+MPICC = OMPI_CC=$(CC) MPICH_CC=$(CC) mpicc
 
 # libraries
-LDLIBS = -lm -lmetis -lparmetis -lhdf5
+EXT = ext/install
+LDLIBS = -L$(EXT)/lib -lhdf5 -lparmetis -lmetis -lGKlib -ldl -lm
 
 # default flags
-CFLAGS = -Isrc -std=c99 -g3 -Wall -Wextra -Wpedantic -Wshadow -Wwrite-strings -Wconversion \
-		 -Wno-unused-parameter -Wno-unused-function -Wno-sign-conversion
-
-# exceptions
-ifeq ($(CC), gcc)
-	CFLAGS += -Wno-discarded-qualifiers
-endif
+CFLAGS = -isystem $(EXT)/include -Isrc -std=c99 -g3 -Wall -Wextra -Wpedantic \
+		 -Wshadow -Wwrite-strings -Wconversion \
+		 -Wno-unused-parameter -Wno-unused-function -Wno-sign-conversion \
+		 -Wno-discarded-qualifiers -Wno-unknown-warning-option \
+		 -MMD -MP
 
 # debug flags
 #CFLAGS += -O0 -fno-omit-frame-pointer -fsanitize=address,undefined
@@ -23,55 +22,78 @@ CFLAGS += -O3 -march=native -flto=auto -DNDEBUG -Wno-unused
 # perf flags
 #CFLAGS += -fno-omit-frame-pointer -fno-inline-functions
 
-# sources, objects, and programs
+# sources, objects, programs, and meshes
 SRC := $(shell find src -type f -name '*.c')
 RUN := $(shell find run -type f -name '*.c')
 TST := $(shell find test -type f -name '*.c')
+GEO := $(shell find run test -type f -name '*.geo')
 OBJ := $(patsubst src/%.c, obj/%.o, $(SRC))
 BIN := $(patsubst run/%.c, bin/%, $(RUN)) \
 	   $(patsubst test/%.c, bin/test/%, $(TST))
+MSH := $(patsubst %.geo, %.msh, $(GEO))
 
-# make functions
-.PHONY: all clean check tidy format test
+# targets
+.PHONY: all mesh test check tidy format clean distclean
 
-all: $(BIN)
+all: $(BIN) compile_commands.json
+
+mesh: $(MSH)
+
+test: $(filter bin/test/%, $(BIN)) | $(filter test/%, $(MSH))
+	@status=0; \
+	for bin in $(sort $^); do \
+		printf "%-30s " "$$bin"; \
+		mpirun --oversubscribe -n 8 $$bin -v > "$$bin.out" 2>&1 \
+			&& echo "passed" || { echo "FAILED"; status=1; }; \
+	done; \
+	exit $$status
+
+check: compile_commands.json
+	@cppcheck --project=compile_commands.json --check-level=exhaustive --enable=all \
+		--suppress=checkersReport --suppress=missingIncludeSystem \
+		--suppress=constVariablePointer --suppress=constVariable --suppress=unusedFunction
+
+tidy: $(OBJ) compile_commands.json
+	@clang-tidy --quiet $$(find src run test -type f -name '*.[ch]')
+
+format:
+	@clang-format -i $$(find src run test -type f -name '*.[ch]')
 
 clean:
 	@rm -rf obj bin
 
-check:
-	@cppcheck -q --project=compile_commands.json --check-level=exhaustive --enable=all \
-		--suppress=checkersReport --suppress=missingIncludeSystem \
-		--suppress=constVariablePointer --suppress=constVariable --suppress=unusedFunction
+distclean: clean
+	@bash ext/install.sh clean
+	@$(RM) compile_commands.json
 
-tidy: $(OBJ)
-	@clang-tidy --quiet $(shell find . -type f -name '*.[ch]')
-
-format:
-	@clang-format -i $(shell find . -type f -name '*.[ch]')
-
-test: $(filter bin/test/%, $(BIN))
-	@for bin in $(sort $^); do \
-		printf "%-30s " "$$bin"; \
-		mpirun --oversubscribe -n 8 $$bin -v > "$$bin.out" 2>&1 \
-			&& echo "passed" || echo "FAILED"; \
-	done
-
-# dependencies
-CFLAGS += -MMD -MP
-DEP = $(OBJ:.o=.d) $(BIN:=.d)
--include $(DEP)
-
-# suffix rules
-.SUFFIXES:
-obj/%.o: src/%.c Makefile
+# build rules
+obj/%.o: src/%.c Makefile | $(EXT)/lib/libhdf5.a
 	@mkdir -p $(@D)
+	@echo "mpicc -c $< -o $@"
 	@$(MPICC) $(CFLAGS) -c $< -o $@
 
 bin/%: run/%.c $(OBJ)
 	@mkdir -p $(@D)
+	@echo "mpicc $< -o $@"
 	@$(MPICC) $(CFLAGS) $< $(OBJ) $(LDLIBS) -o $@
 
 bin/test/%: test/%.c $(OBJ)
 	@mkdir -p $(@D)
+	@echo "mpicc $< -o $@"
 	@$(MPICC) $(CFLAGS) $< $(OBJ) $(LDLIBS) -o $@
+
+-include $(OBJ:.o=.d) $(BIN:=.d)
+
+%.msh: %.geo
+	@gmsh -3 $< -o $@
+
+# external libraries, only built if missing
+$(EXT)/lib/libhdf5.a:
+	@env -u MAKEFLAGS bash ext/install.sh
+
+# compilation database, updated if the flags change or if files are added or removed
+compile_commands.json: Makefile $(sort $(dir $(SRC) $(RUN) $(TST)))
+	@for file in $(SRC) $(RUN) $(TST); do \
+		printf '{"directory": "%s", "file": "%s", "command": "%s"}\n' \
+			"$(CURDIR)" "$$file" "mpicc $(CFLAGS) -c $$file"; \
+	done | sed '1s/^/[/; $$!s/$$/,/; $$s/$$/]/' > $@
