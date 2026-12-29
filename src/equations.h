@@ -162,8 +162,12 @@ void equations_summary(const Equations *eqns);
 // Compute the global stable time step over all inner cells.
 double equations_timestep(const Equations *eqns, const void *primitive);
 
-// Apply boundary conditions to primitive variables.
+// Apply boundary conditions using the inner state at the cell centers.
 void equations_boundary(const Equations *eqns, void *primitive, double time);
+
+// Apply boundary conditions using the inner state reconstructed at the boundary faces.
+void equations_boundary_face(const Equations *eqns, void *primitive, const void *gradient,
+                             double time);
 
 // Compute cell-centered gradients of primitive variables.
 void equations_gradient(const Equations *eqns, void *primitive, void *gradient);

@@ -265,6 +265,7 @@ void equations_derivative(const Equations *eqns, void *primitive, void *derivati
             }
 
             if (eqns->convective.flux) {
+                equations_boundary_face(eqns, primitive, gradient, time);
                 integrate_convective_flux_O2(eqns, primitive, derivative, gradient);
             }
 
