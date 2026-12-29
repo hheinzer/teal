@@ -72,6 +72,9 @@ double simulation_run(Simulation *sim)
 
         double max_residual = 0;
         for (int i = 0; i < stride; i++) {
+            if (!isfinite(residual[i])) {
+                teal_error("simulation diverged (iter = %d, time = %g)", iter, time);
+            }
             if (residual[i] > max_residual) {
                 max_residual = residual[i];
             }
