@@ -63,7 +63,7 @@ void simulation_set_termination(Simulation *sim, const char *condition, double t
     String *name = sim->eqns->conserved.name;
 
     for (int i = 0, j = 0; i < num; j += dimension[i++]) {
-        if (!strncmp(name[i], condition, len)) {
+        if (!strncmp(name[i], condition, len) && idx < dimension[i]) {
             sim->termination.variable = j + idx;
             return;
         }
