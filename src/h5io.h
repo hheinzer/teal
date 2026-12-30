@@ -27,6 +27,9 @@ void h5io_attribute_read(const char *name, void *buf, int num, hid_t type, hid_t
 void h5io_attribute_write(const char *name, const void *buf, int num, hid_t type,
                           hid_t loc);
 
+// Return the total number of rows of a dataset.
+long h5io_dataset_num(const char *name, hid_t loc);
+
 // Read a dataset slice of shape `[num, len]` (or `[num]` if `len == 1`).
 void h5io_dataset_read(const char *name, void *buf, int num, int len, hid_t type,
                        hid_t loc);

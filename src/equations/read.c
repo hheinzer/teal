@@ -145,18 +145,13 @@ static long *compute_indices(const Equations *eqns, const Vector *center, int nu
 
 static void read_cell_data(const Equations *eqns, int num_cells, hid_t loc)
 {
-    int root = (sync.rank == 0);
+    hid_t group = h5io_group_open("CellData", loc);
 
-    long num_total;
-    h5io_dataset_read("NumberOfCells", &num_total, root, 1, H5T_NATIVE_LONG, loc);
-    MPI_Bcast(&num_total, 1, MPI_LONG, 0, sync.comm);
-
+    long num_total = h5io_dataset_num("center", group);
     Slice slice = slice_rank(num_total);
     assert(slice.end - slice.beg <= INT_MAX);
     int num_local = (int)(slice.end - slice.beg);
     assert(num_local > 0);
-
-    hid_t group = h5io_group_open("CellData", loc);
 
     Vector *center = teal_calloc(num_local, sizeof(*center));
     h5io_dataset_read("center", center, num_local, 3, H5T_NATIVE_DOUBLE, group);

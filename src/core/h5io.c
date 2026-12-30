@@ -165,6 +165,22 @@ void h5io_attribute_write(const char *name, const void *buf, int num, hid_t type
     }
 }
 
+long h5io_dataset_num(const char *name, hid_t loc)
+{
+    assert(name && loc >= 0);
+
+    hid_t dset = H5Dopen2(loc, name, H5P_DEFAULT);
+    hid_t space = H5Dget_space(dset);
+
+    hsize_t dims[2];
+    H5Sget_simple_extent_dims(space, dims, 0);
+
+    H5Sclose(space);
+    H5Dclose(dset);
+
+    return (long)dims[0];
+}
+
 static int dataset_dims_match(hid_t dset, int rank, hsize_t num, hsize_t len)
 {
     int match = 0;

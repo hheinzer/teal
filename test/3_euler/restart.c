@@ -83,8 +83,15 @@ int main(int argc, char **argv)
     teal.restart = last;
     run(argv[0], 32);
 
-    double error = test_read(first, 16);
-    test(is_close(error, 0));
+    double error1 = test_read(first, 16);
+    test(is_close(error1, 0));
+
+    teal.restart = 0;
+    teal.partitioned = 1;
+    run(argv[0], 16);
+
+    double error2 = test_read(first, 16);
+    test(is_close(error2, 0));
 
     teal_deinit();
 }
