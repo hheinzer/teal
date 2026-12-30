@@ -30,5 +30,10 @@ int main(int argc, char **argv)
     euler_primitive(&primitive, &nan_energy, &gamma);
     test(isnan(primitive.pressure));
 
+    EulerPrimitive left = {.density = 1, .velocity = {.x = -1e-5}, .pressure = 1e-8};
+    EulerPrimitive right = {.density = 1, .velocity = {.x = 1e-5}, .pressure = 1e-8};
+    EulerPrimitive middle = euler_riemann(left, right, gamma, 0);
+    test(middle.pressure > 0 && middle.pressure < left.pressure);
+
     teal_deinit();
 }

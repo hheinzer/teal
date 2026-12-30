@@ -1,6 +1,7 @@
 #include <math.h>
 
 #include "euler.h"
+#include "floor.h"
 #include "teal.h"
 
 static const double pvrs_threshold = 2;
@@ -12,7 +13,7 @@ static double guess_pressure(EulerPrimitive left, EulerPrimitive right, double l
 {
     double cup = (left.density + right.density) * (left_c + right_c) / 4;
     double diff = left.velocity.x - right.velocity.x;
-    double pvrs = fmax((left.pressure + right.pressure) + (diff * cup), prel_tolerance) / 2;
+    double pvrs = fmax((left.pressure + right.pressure) + (diff * cup), state_floor) / 2;
     double pmin = fmin(left.pressure, right.pressure);
     double pmax = fmax(left.pressure, right.pressure);
     double qmax = pmax / pmin;
@@ -75,7 +76,7 @@ static void solve(double *star_u, double *star_p, EulerPrimitive left, EulerPrim
             *star_p = pnew;
             return;
         }
-        pold = fmax(prel_tolerance, pnew);
+        pold = fmax(state_floor, pnew);
     }
     teal_error("newton solver did not converge (%d)", max_newton);
 }
