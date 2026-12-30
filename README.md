@@ -23,7 +23,7 @@ Conservation laws, flux schemes, and boundary conditions are interchangeable and
 
 - 2nd-order spatial accuracy
   - Least-squares gradient reconstruction
-- Up to 3rd-order temporal accuracy
+- Explicit and implicit time integration
   - Low-storage explicit Runge-Kutta schemes
   - Implicit Euler with Newton-GMRES solver
 

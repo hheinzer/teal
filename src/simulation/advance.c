@@ -75,9 +75,9 @@ double lserk(const Equations *eqns, double *time, void *residual, double max_ste
     };
 
     const RungeKutta *context = context_;
-    int time_order = context->time_order;
+    int space_order = context->space_order;
     int num_stages = context->num_stages;
-    const double *alpha = alpha_[time_order - 1][num_stages - 1];
+    const double *alpha = alpha_[space_order - 1][num_stages - 1];
 
     int num_inner = eqns->mesh->cells.num_inner;
     int stride_p = eqns->primitive.stride;

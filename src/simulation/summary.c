@@ -36,7 +36,7 @@ void simulation_summary(const Simulation *sim)
     teal_print("\t courant number   : %g", sim->advance.courant);
     if (sim->advance.method == lserk) {
         RungeKutta *context = sim->advance.context;
-        teal_print("\t time order       : %d", context->time_order);
+        teal_print("\t space order      : %d", context->space_order);
         teal_print("\t number of stages : %d", context->num_stages);
     }
     if (sim->advance.method == implicit_euler) {

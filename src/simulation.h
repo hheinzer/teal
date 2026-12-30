@@ -23,7 +23,7 @@ typedef struct {
 } SimulationTermination;
 
 typedef struct {
-    int time_order;
+    int space_order;
     int num_stages;
 } RungeKutta;
 

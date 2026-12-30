@@ -91,11 +91,11 @@ void simulation_set_advance(Simulation *sim, const char *name, double courant, c
             memcpy(context, context_, sizeof(*context));
         }
         else {
-            context->time_order = sim->eqns->space_order;
+            context->space_order = sim->eqns->space_order;
             context->num_stages = sim->eqns->space_order + 1;
         }
-        if (!(1 <= context->time_order && context->time_order <= 3)) {
-            teal_error("invalid time order (%d)", context->time_order);
+        if (!(1 <= context->space_order && context->space_order <= 3)) {
+            teal_error("invalid space order (%d)", context->space_order);
         }
         if (!(1 <= context->num_stages && context->num_stages <= 6)) {
             teal_error("invalid number of stages (%d)", context->num_stages);
