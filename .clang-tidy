@@ -11,6 +11,7 @@ Checks:
   - -bugprone-easily-swappable-parameters
   - -bugprone-multi-level-implicit-pointer-conversion
   - -bugprone-random-generator-seed
+  - -bugprone-signed-bitwise
   - -clang-analyzer-deadcode.DeadStores
   - -clang-analyzer-security.insecureAPI.*
   - -misc-include-cleaner
@@ -21,4 +22,5 @@ Checks:
   - -readability-function-cognitive-complexity
   - -readability-implicit-bool-conversion
   - -readability-magic-numbers
+  - -readability-trailing-comma
 ...
