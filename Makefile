@@ -13,14 +13,17 @@ CFLAGS = -isystem $(EXT)/include -Isrc -std=c99 -g3 -Wall -Wextra -Wpedantic \
 		 -Wno-discarded-qualifiers -Wno-unknown-warning-option \
 		 -MMD -MP
 
-# debug flags
-#CFLAGS += -O0 -fno-omit-frame-pointer -fsanitize=address,undefined
-
-# release flags
+# debug or release flags
+ifeq ($(DEBUG), 1)
+CFLAGS += -O0 -fno-omit-frame-pointer -fsanitize=address,undefined
+else
 CFLAGS += -O3 -march=native -flto=auto -DNDEBUG -Wno-unused
+endif
 
-# perf flags
-#CFLAGS += -fno-omit-frame-pointer -fno-inline-functions
+# profiling flags
+ifeq ($(PROFILE), 1)
+CFLAGS += -fno-omit-frame-pointer -fno-inline-functions
+endif
 
 # sources, objects, programs, and meshes
 SRC := $(shell find src -type f -name '*.c')
@@ -33,7 +36,7 @@ BIN := $(patsubst run/%.c, bin/%, $(RUN)) \
 MSH := $(patsubst %.geo, %.msh, $(GEO))
 
 # targets
-.PHONY: all mesh test check tidy format clean distclean
+.PHONY: all mesh test check tidy format clean distclean FORCE
 
 all: $(BIN) compile_commands.json
 
@@ -42,7 +45,7 @@ mesh: $(MSH)
 test: $(filter bin/test/%, $(BIN)) | $(filter test/%, $(MSH))
 	@status=0; \
 	for bin in $(sort $^); do \
-		printf "%-30s " "$$bin"; \
+		printf "%-40s " "$$bin"; \
 		mpirun --oversubscribe -n 8 $$bin -v > "$$bin.out" 2>&1 \
 			&& echo "passed" || { echo "FAILED"; status=1; }; \
 	done; \
@@ -67,7 +70,11 @@ distclean: clean
 	@$(RM) compile_commands.json
 
 # build rules
-obj/%.o: src/%.c Makefile | $(EXT)/lib/libhdf5.a
+obj/flags: FORCE
+	@mkdir -p $(@D)
+	@echo "$(CFLAGS)" | cmp -s - $@ || echo "$(CFLAGS)" > $@
+
+obj/%.o: src/%.c Makefile obj/flags | $(EXT)/lib/libhdf5.a
 	@mkdir -p $(@D)
 	@echo "mpicc -c $< -o $@"
 	@$(MPICC) $(CFLAGS) -c $< -o $@
@@ -92,7 +99,7 @@ $(EXT)/lib/libhdf5.a:
 	@env -u MAKEFLAGS bash ext/install.sh
 
 # compilation database, updated if the flags change or if files are added or removed
-compile_commands.json: Makefile $(sort $(dir $(SRC) $(RUN) $(TST)))
+compile_commands.json: Makefile obj/flags $(sort $(dir $(SRC) $(RUN) $(TST)))
 	@for file in $(SRC) $(RUN) $(TST); do \
 		printf '{"directory": "%s", "file": "%s", "command": "%s"}\n' \
 			"$(CURDIR)" "$$file" "mpicc $(CFLAGS) -c $$file"; \
