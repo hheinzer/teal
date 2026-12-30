@@ -30,7 +30,3 @@ Equations *euler_create(const Mesh *mesh);
 
 // Solve the exact Riemann problem for the Euler equations.
 EulerPrimitive euler_riemann(EulerPrimitive left, EulerPrimitive right, double gamma, double loc);
-
-// Compute pressure coefficient distribution and lift/drag coefficients for an airfoil entity.
-void euler_polar(const Simulation *sim, const char *entity, EulerPrimitive reference, double length,
-                 double time);

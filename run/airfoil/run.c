@@ -1,6 +1,7 @@
 #include <math.h>
 #include <stdlib.h>
 
+#include "analysis.h"
 #include "euler.h"
 
 int main(int argc, char **argv)
@@ -36,7 +37,7 @@ int main(int argc, char **argv)
     simulation_summary(sim);
 
     double time = simulation_run(sim);
-    euler_polar(sim, "airfoil", farfield, 1, time);
+    analysis_polar(sim, "airfoil", &farfield, 1, time);
 
     simulation_destroy(sim);
     equations_destroy(eqns);

@@ -185,6 +185,10 @@ void equations_residual(const Equations *eqns, const void *derivative, void *res
 void equations_average(const Equations *eqns, const char *entity, const void *primitive,
                        void *average);
 
+// Compute the convective and viscous flux at the faces of a named boundary entity.
+void equations_flux(const Equations *eqns, const char *entity, void *primitive, void *flux,
+                    double time);
+
 // Compute the L2 error norm against the reference solution.
 void equations_norm(const Equations *eqns, void *norm, double time);
 

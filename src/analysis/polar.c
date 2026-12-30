@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "analysis.h"
 #include "euler.h"
 #include "h5io.h"
 #include "mesh.h"
@@ -19,40 +20,39 @@ static int entity_index(const Mesh *mesh, const char *entity)
     teal_error("invalid entity (%s)", entity);
 }
 
-void euler_polar(const Simulation *sim, const char *entity, EulerPrimitive reference, double length,
-                 double time)
+void analysis_polar(const Simulation *sim, const char *entity, const void *reference_,
+                    double length, double time)
 {
-    assert(sim && entity && length > 0);
+    assert(sim && entity && reference_ && length > 0);
 
     const Mesh *mesh = sim->eqns->mesh;
     int *face_off = mesh->entities.face_off;
 
     const Equations *eqns = sim->eqns;
-    EulerPrimitive *primitive = eqns->primitive.data;
+    const EulerPrimitive *reference = reference_;
 
     int idx = entity_index(mesh, entity);
     int num = face_off[idx + 1] - face_off[idx];
 
-    equations_boundary(eqns, primitive, time);
+    EulerConserved *flux = teal_calloc(num, sizeof(*flux));
+    equations_flux(eqns, entity, eqns->primitive.data, flux, time);
 
     Vector *center = teal_calloc(num, sizeof(*center));
     double *pressure_c = teal_calloc(num, sizeof(*pressure_c));
     Vector coef = {0};
-    double dynamic_pressure = reference.density * vector_norm2(reference.velocity) / 2;
+    double dynamic_pressure = reference->density * vector_norm2(reference->velocity) / 2;
     for (int i = face_off[idx], j = 0; i < face_off[idx + 1]; i++, j++) {
-        int left = mesh->faces.cell_idx[i].left;
-        int right = mesh->faces.cell_idx[i].right;
         double area = mesh->faces.area[i];
         Vector normal = mesh->faces.basis[i].x;
-        double pressure = (primitive[left].pressure + primitive[right].pressure) / 2;
+        Vector force = vector_sub(flux[j].momentum, vector_mul(reference->pressure, normal));
         center[j] = mesh->faces.center[i];
-        pressure_c[j] = (pressure - reference.pressure) / dynamic_pressure;
-        coef.x += (pressure * area * normal.x) / (dynamic_pressure * length);
-        coef.y += (pressure * area * normal.y) / (dynamic_pressure * length);
+        pressure_c[j] = vector_dot(force, normal) / dynamic_pressure;
+        coef.x += (force.x * area) / (dynamic_pressure * length);
+        coef.y += (force.y * area) / (dynamic_pressure * length);
     }
     sync_sum(&coef, 3, MPI_DOUBLE);
 
-    double alpha = atan2(reference.velocity.y, reference.velocity.x);
+    double alpha = atan2(reference->velocity.y, reference->velocity.x);
     double lift_c = (cos(alpha) * coef.y) - (sin(alpha) * coef.x);
     double drag_c = (cos(alpha) * coef.x) + (sin(alpha) * coef.y);
 
@@ -80,4 +80,5 @@ void euler_polar(const Simulation *sim, const char *entity, EulerPrimitive refer
 
     teal_free(pressure_c);
     teal_free(center);
+    teal_free(flux);
 }
