@@ -680,20 +680,20 @@ static Vector compute_face_weight(Vector delta, const double *r11, const double 
                                   const double *r22, const double *r13, const double *r23,
                                   const double *r33, int idx)
 {
+    static const double tol = 1e-8;
+
     Vector weight = {0};
     double beta = ((r12[idx] * r23[idx]) - (r13[idx] * r22[idx])) / (r11[idx] * r22[idx]);
     Vector alpha;
     alpha.x = delta.x / sq(r11[idx]);
     alpha.y = (delta.y - (r12[idx] / r11[idx] * delta.x)) / sq(r22[idx]);
     alpha.z = (delta.z - (r23[idx] / r22[idx] * delta.y) + (beta * delta.x)) / sq(r33[idx]);
-    if (!is_close(delta.x, 0)) {
-        weight.x += alpha.x;
-    }
-    if (!is_close(delta.y, 0)) {
+    weight.x += alpha.x;
+    if (r22[idx] > tol) {
         weight.x += -r12[idx] / r11[idx] * alpha.y;
         weight.y += alpha.y;
     }
-    if (!is_close(delta.z, 0)) {
+    if (r33[idx] > tol) {
         weight.x += beta * alpha.z;
         weight.y += -r23[idx] / r22[idx] * alpha.z;
         weight.z += alpha.z;
