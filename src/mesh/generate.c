@@ -776,6 +776,18 @@ static void compute_face_corrections(Mesh *mesh)
     mesh->faces.correction = correction;
 }
 
+static void compute_entity_volumes(Mesh *mesh)
+{
+    double *volume = teal_calloc(mesh->entities.num, sizeof(*volume));
+    for (int i = 0; i < mesh->entities.num_inner; i++) {
+        for (int j = mesh->entities.cell_off[i]; j < mesh->entities.cell_off[i + 1]; j++) {
+            volume[i] += mesh->cells.volume[j];
+        }
+    }
+    sync_sum(volume, mesh->entities.num_inner, MPI_DOUBLE);
+    mesh->entities.volume = volume;
+}
+
 void mesh_generate(Mesh *mesh)
 {
     assert(mesh);
@@ -799,6 +811,8 @@ void mesh_generate(Mesh *mesh)
     compute_face_weights(mesh);
     compute_face_offsets(mesh);
     compute_face_corrections(mesh);
+
+    compute_entity_volumes(mesh);
 
     long tot_nodes = mesh->nodes.num;
     sync_sum(&tot_nodes, 1, MPI_LONG);

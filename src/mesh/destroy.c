@@ -32,6 +32,7 @@ void mesh_destroy(Mesh *mesh)
     teal_free(mesh->entities.name);
     teal_free(mesh->entities.cell_off);
     teal_free(mesh->entities.face_off);
+    teal_free(mesh->entities.volume);
     teal_free(mesh->entities.rotation);
     teal_free(mesh->entities.translation);
 

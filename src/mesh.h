@@ -51,6 +51,7 @@ typedef struct {
     String *name;
     int *cell_off;
     int *face_off;
+    double *volume;
     Matrix *rotation;
     Vector *translation;
 } MeshEntities;
