@@ -3,8 +3,6 @@
 #include <assert.h>
 #include <math.h>
 
-#include "utils.h"
-
 _Static_assert(sizeof(Vector) == sizeof(double[3]), "Vector must be packed");
 
 Vector vector_add(Vector lhs, Vector rhs)
@@ -36,7 +34,7 @@ Vector vector_mul(double lhs, Vector rhs)
 
 Vector vector_div(Vector lhs, double rhs)
 {
-    assert(!is_close(rhs, 0));
+    assert(rhs != 0);
     return (Vector){
         lhs.x / rhs,
         lhs.y / rhs,
@@ -70,7 +68,7 @@ void vector_imul(Vector *lhs, double rhs)
 
 void vector_idiv(Vector *lhs, double rhs)
 {
-    assert(lhs && !is_close(rhs, 0));
+    assert(lhs && rhs != 0);
     lhs->x /= rhs;
     lhs->y /= rhs;
     lhs->z /= rhs;

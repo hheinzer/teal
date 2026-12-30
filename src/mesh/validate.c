@@ -12,6 +12,8 @@
 
 static void validate_unique(const Vector *point, int num)
 {
+    static const double rel_tol = 1e-12;
+
     Kdtree *tree = kdtree_init(point, num);
     for (int i = 0; i < num; i++) {
         int idx[2];
@@ -22,9 +24,8 @@ static void validate_unique(const Vector *point, int num)
             if (idx[j] == i) {
                 continue;
             }
-            Vector lhs = point[i];
-            Vector rhs = point[idx[j]];
-            ensure(!(is_close(lhs.x, rhs.x) && is_close(lhs.y, rhs.y) && is_close(lhs.z, rhs.z)));
+            double distance = vector_norm(vector_sub(point[idx[j]], point[i]));
+            ensure(distance > rel_tol * vector_norm(point[i]));
         }
     }
     kdtree_deinit(tree);
@@ -117,10 +118,10 @@ static void validate_cells(const Mesh *mesh)
 
     for (int i = 0; i < mesh->cells.num; i++) {
         if (i < mesh->cells.num_inner) {
-            ensure(!is_close(mesh->cells.volume[i], 0) && mesh->cells.volume[i] > 0);
+            ensure(mesh->cells.volume[i] > 0);
         }
         else {
-            ensure(is_close(mesh->cells.volume[i], 0));
+            ensure(mesh->cells.volume[i] == 0);
         }
     }
 
@@ -155,7 +156,7 @@ static void validate_faces(const Mesh *mesh)
     }
 
     for (int i = 0; i < mesh->faces.num; i++) {
-        ensure(!is_close(mesh->faces.area[i], 0) && mesh->faces.area[i] > 0);
+        ensure(mesh->faces.area[i] > 0);
     }
 
     validate_unique(mesh->faces.center, mesh->faces.num);
@@ -171,7 +172,7 @@ static void validate_faces(const Mesh *mesh)
         int right = mesh->faces.cell_idx[i].right;
         Vector delta = vector_sub(mesh->cells.center[right], mesh->cells.center[left]);
         double normal_projection = vector_dot(mesh->faces.basis[i].x, delta);
-        ensure(!is_close(normal_projection, 0) && normal_projection > 0);
+        ensure(normal_projection > 0);
     }
 }
 
@@ -213,7 +214,7 @@ static void validate_entities(const Mesh *mesh)
     for (int i = 0; i < mesh->entities.num; i++) {
         if (i < mesh->entities.off_boundary) {
             ensure(is_close(matrix_determinant(mesh->entities.rotation[i]), 0));
-            ensure(is_close(vector_norm(mesh->entities.translation[i]), 0));
+            ensure(vector_norm(mesh->entities.translation[i]) == 0);
         }
         else {
             ensure(is_close(matrix_determinant(mesh->entities.rotation[i]), 1));
