@@ -84,7 +84,7 @@ static void subsonic_outflow(void *outer_, const void *inner_, const double *pro
         inner->density + ((outer->pressure - inner->pressure) / speed_of_sound2);
 
     double factor = (inner->pressure - outer->pressure) / (density * speed_of_sound);
-    outer->velocity = vector_sub(inner->velocity, vector_mul(factor, basis.x));
+    outer->velocity = vector_add(inner->velocity, vector_mul(factor, basis.x));
 }
 
 static void pressure_outflow(void *outer_, const void *inner_, const double *property,

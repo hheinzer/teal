@@ -65,14 +65,31 @@ static double test_slipwall(int space_order)
     return fmax(fabs(mass), fabs(energy));
 }
 
+static double test_subsonic_outflow(void)
+{
+    double gamma = 1.4;
+    Matrix basis = {.x = {.x = 0.6, .y = 0.8}};
+    EulerPrimitive inner = {.density = 1.4, .velocity = {.x = 0.5}, .pressure = 1};
+    EulerPrimitive outlet = {.pressure = 0.9};
+
+    EulerPrimitive outer;
+    Boundary *boundary = euler_boundary("subsonic outflow");
+    boundary(&outer, &inner, &gamma, basis, &outlet);
+
+    double velocity = vector_dot(vector_sub(outer.velocity, inner.velocity), basis.x);
+    return velocity + ((outer.pressure - inner.pressure) / inner.density);
+}
+
 int main(int argc, char **argv)
 {
     teal_init(&argc, &argv);
 
     double error1 = test_slipwall(1);
     double error2 = test_slipwall(2);
+    double error3 = test_subsonic_outflow();
     test(is_close(error1, 0));
     test(is_close(error2, 0));
+    test(is_close(error3, 0));
 
     teal_deinit();
 }
