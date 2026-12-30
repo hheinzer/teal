@@ -14,9 +14,9 @@ static void initial(void *primitive_, const double *property, Vector center, dou
                     const void *context)
 {
     Vector *velocity = primitive_;
-    velocity->x = 1;
-    velocity->y = 2;
-    velocity->z = 3;
+    velocity->x = center.x;
+    velocity->y = center.y;
+    velocity->z = 1;
 }
 
 int main(int argc, char **argv)
@@ -41,15 +41,15 @@ int main(int argc, char **argv)
 
     Vector average_a;
     equations_average(eqns, "domain-a", eqns->primitive.data, &average_a);
-    test(is_close(average_a.x, 1));
-    test(is_close(average_a.y, 2));
-    test(is_close(average_a.z, 3));
+    test(is_close(average_a.x, 0.125));
+    test(is_close(average_a.y, 0.5));
+    test(is_close(average_a.z, 1));
 
     Vector average_b;
     equations_average(eqns, "domain-b", eqns->primitive.data, &average_b);
-    test(is_close(average_b.x, 1));
-    test(is_close(average_b.y, 2));
-    test(is_close(average_b.z, 3));
+    test(is_close(average_b.x, 0.625));
+    test(is_close(average_b.y, 0.5));
+    test(is_close(average_b.z, 1));
 
     mesh_destroy(mesh);
     equations_destroy(eqns);
