@@ -64,7 +64,7 @@ void simulation_set_max_iter(Simulation *sim, int iter);
 // Set the output interval in time steps.
 void simulation_set_out_iter(Simulation *sim, int iter);
 
-// Set a convergence termination condition on a residual variable.
+// Set a convergence threshold for a residual by name, e.g. "density", "momentum-x", or "maximum".
 void simulation_set_termination(Simulation *sim, const char *condition, double threshold);
 
 // Select the time advancement scheme by name with a Courant number.

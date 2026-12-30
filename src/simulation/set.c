@@ -29,14 +29,18 @@ void simulation_set_out_iter(Simulation *sim, int iter)
     sim->iter.out = iter;
 }
 
-static int component_index(char chr)
+static int component_index(const char *suffix, int dimension)
 {
-    switch (chr) {
-        case 'x': return 0;
-        case 'y': return 1;
-        case 'z': return 2;
-        default: teal_error("invalid component index (%c)", chr);
+    if (dimension == 1) {
+        return suffix[0] ? -1 : 0;
     }
+    static const char *component[] = {"-x", "-y", "-z"};
+    for (int i = 0; i < dimension && i < 3; i++) {
+        if (!strcmp(suffix, component[i])) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 void simulation_set_termination(Simulation *sim, const char *condition, double threshold)
@@ -51,21 +55,18 @@ void simulation_set_termination(Simulation *sim, const char *condition, double t
         return;
     }
 
-    int idx = 0;
-    size_t len = strlen(condition);
-    if (len > 2 && condition[len - 2] == '-') {
-        idx = component_index(condition[len - 1]);
-        len -= 2;
-    }
-
     int num = sim->eqns->conserved.num;
     int *dimension = sim->eqns->conserved.dimension;
     String *name = sim->eqns->conserved.name;
 
     for (int i = 0, j = 0; i < num; j += dimension[i++]) {
-        if (!strncmp(name[i], condition, len) && idx < dimension[i]) {
-            sim->termination.variable = j + idx;
-            return;
+        size_t len = strlen(name[i]);
+        if (!strncmp(name[i], condition, len)) {
+            int idx = component_index(&condition[len], dimension[i]);
+            if (idx >= 0) {
+                sim->termination.variable = j + idx;
+                return;
+            }
         }
     }
     teal_error("invalid termination condition (%s)", condition);
