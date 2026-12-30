@@ -52,14 +52,13 @@ test: $(filter bin/test/%, $(BIN)) | $(filter test/%, $(MSH))
 	exit $$status
 
 check: compile_commands.json
-	@cppcheck --project=compile_commands.json \
-		--check-level=exhaustive --enable=all --error-exitcode=1 \
-		--suppress=checkersReport --suppress=missingIncludeSystem \
-		--suppress=constVariablePointer --suppress=constVariable \
-		--suppress=unusedFunction
+	@cppcheck --quiet --project=compile_commands.json --check-level=exhaustive \
+		--enable=warning,style,performance,portability --error-exitcode=1 \
+		--suppress=constVariable --suppress=constVariablePointer
 
 tidy: compile_commands.json | $(EXT)/lib/libhdf5.a
-	@clang-tidy --quiet $$(find src run test -type f -name '*.[ch]')
+	@clang-tidy --quiet --extra-arg=-UNDEBUG --warnings-as-errors='*' \
+		$$(find src run test -type f -name '*.[ch]')
 
 format:
 	@clang-format -i $$(find src run test -type f -name '*.[ch]')

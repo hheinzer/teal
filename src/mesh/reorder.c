@@ -1,3 +1,5 @@
+#include "reorder.h"
+
 #include <assert.h>
 #include <limits.h>
 

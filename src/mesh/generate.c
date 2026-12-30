@@ -111,7 +111,7 @@ static void reorder_entity(Mesh *mesh, int index)
             for (int i = 1; i < num_cells; i++) {
                 int idx = cell[i];
                 int deg = degree[idx];
-                int j = i - 1;  // NOLINT(readability-identifier-length)
+                int j = i - 1;
                 while (j >= 0 && degree[cell[j]] < deg) {
                     cell[j + 1] = cell[j];
                     j -= 1;

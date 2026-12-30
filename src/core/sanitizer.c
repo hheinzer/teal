@@ -1,6 +1,6 @@
 #include "sanitizer.h"
 
-// NOLINTBEGIN(bugprone-reserved-identifier)
+// NOLINTBEGIN(bugprone-reserved-identifier, misc-use-internal-linkage)
 
 const char *__lsan_default_options(void)
 {
@@ -13,4 +13,4 @@ const char *__lsan_default_suppressions(void)
            "leak:libpmix.so\n";
 }
 
-// NOLINTEND(bugprone-reserved-identifier)
+// NOLINTEND(bugprone-reserved-identifier, misc-use-internal-linkage)

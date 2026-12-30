@@ -390,8 +390,7 @@ static void append_side_send_idx(int *send_idx, int *send_off, Triple num_cells,
 {
     switch (idx / 2) {
         case 0: {
-            int i =  // NOLINT(readability-identifier-length)
-                (idx % 2 == 0) ? 0 : (num_cells.x - 1);
+            int i = (idx % 2 == 0) ? 0 : (num_cells.x - 1);
             for (int j = 0; j < num_cells.y; j++) {
                 for (int k = 0; k < num_cells.z; k++) {
                     send_idx[(*send_off)++] =
@@ -401,8 +400,7 @@ static void append_side_send_idx(int *send_idx, int *send_off, Triple num_cells,
             return;
         }
         case 1: {
-            int j =  // NOLINT(readability-identifier-length)
-                (idx % 2 == 0) ? 0 : (num_cells.y - 1);
+            int j = (idx % 2 == 0) ? 0 : (num_cells.y - 1);
             for (int k = 0; k < num_cells.z; k++) {
                 for (int i = 0; i < num_cells.x; i++) {
                     send_idx[(*send_off)++] =
@@ -412,8 +410,7 @@ static void append_side_send_idx(int *send_idx, int *send_off, Triple num_cells,
             return;
         }
         case 2: {
-            int k =  // NOLINT(readability-identifier-length)
-                (idx % 2 == 0) ? 0 : (num_cells.z - 1);
+            int k = (idx % 2 == 0) ? 0 : (num_cells.z - 1);
             for (int i = 0; i < num_cells.x; i++) {
                 for (int j = 0; j < num_cells.y; j++) {
                     send_idx[(*send_off)++] =
