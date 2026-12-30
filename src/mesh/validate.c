@@ -125,7 +125,7 @@ static void validate_cells(const Mesh *mesh)
         }
     }
 
-    validate_unique(mesh->cells.center, mesh->cells.num);
+    validate_unique(mesh->cells.center, mesh->cells.num_inner);
 }
 
 static void validate_faces(const Mesh *mesh)
