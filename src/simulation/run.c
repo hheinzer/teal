@@ -9,7 +9,6 @@
 #include "mesh.h"
 #include "simulation.h"
 #include "teal.h"
-#include "utils.h"
 
 static volatile sig_atomic_t sig_terminate = 0;
 
@@ -17,6 +16,12 @@ static void handler(int sig)
 {
     (void)sig;
     sig_terminate = 1;
+}
+
+static int has_reached(double time, double target)
+{
+    static const double rel_tol = 1e-12;
+    return time >= (1 - rel_tol) * target;
 }
 
 double simulation_run(Simulation *sim)
@@ -67,7 +72,7 @@ double simulation_run(Simulation *sim)
     int iter = 0;
     int has_converged = 0;
     int has_terminated = 0;
-    while (iter < max_iter && is_less(time, max_time) && !has_converged && !has_terminated) {
+    while (iter < max_iter && !has_reached(time, max_time) && !has_converged && !has_terminated) {
         double max_step = fmin(max_time, out_time) - time;
         double step0 = advance(eqns, &time, residual, max_step, courant, context);
         iter += 1;
@@ -88,7 +93,7 @@ double simulation_run(Simulation *sim)
 
         has_terminated = sig_terminate;
 
-        int has_reached_time = is_greater_equal(time, fmin(max_time, out_time));
+        int has_reached_time = has_reached(time, fmin(max_time, out_time));
         int has_reached_iter = iter >= ((out_iter < max_iter) ? out_iter : max_iter);
 
         if (has_reached_time || has_reached_iter || has_converged || has_terminated) {
