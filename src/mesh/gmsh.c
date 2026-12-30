@@ -811,7 +811,8 @@ static int get_periodic(const Entity *key, const Entity *entity, const Gmsh *gms
             }
         }
         else {
-            if (entity[i].block->entity_tag == entity_tag) {
+            if (entity[i].block->entity_tag == entity_tag &&
+                entity[i].block->element_type == key->block->element_type) {
                 return num;
             }
             num += 1;
