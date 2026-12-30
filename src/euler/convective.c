@@ -556,9 +556,8 @@ static void ausmdv(void *flux_, const void *left_, const void *right_,
     static const double switch_parameter = 10;
     double pressure_min = fmin(left.pressure, right.pressure);
 
-    double switching = fmin(
-        1.0 / 2, fmin(1, (switch_parameter * fabs(right.pressure - left.pressure)) /
-                             pressure_min));
+    double switching =
+        fmin(1, switch_parameter * fabs(right.pressure - left.pressure) / pressure_min);
 
     double normal_momentum_flux = (((1 + switching) * normal_momentum_flux_ausmv) +
                                    ((1 - switching) * normal_momentum_flux_ausmd)) /
