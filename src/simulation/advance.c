@@ -158,8 +158,9 @@ double implicit_euler(const Equations *eqns, double *time, void *residual, doubl
     double cons_norm = sync_norm(*conserved, num_inner * stride_c);
     double fd_scale = fd_relative * fmax(1, cons_norm) / fmax(1, norm);
 
-    double tol_norm = tol * norm;
-    int max_iter = 128 * (num_inner + 1);
+    static const double min_relative = 1e-12;
+    double tol_norm = fmax(tol * norm, min_relative * cons_norm);
+    int max_iter = 100;
 
     double (*increment)[stride_c] = teal_calloc(num_inner, sizeof(*increment));
     for (int iter = 0; iter < max_iter && norm > tol_norm; iter++) {
@@ -183,6 +184,9 @@ double implicit_euler(const Equations *eqns, double *time, void *residual, doubl
         norm = sync_norm(*newton_residual, num_inner * stride_c);
         cons_norm = sync_norm(*conserved, num_inner * stride_c);
         fd_scale = fd_relative * fmax(1, cons_norm) / fmax(1, norm);
+    }
+    if (norm > tol_norm) {
+        teal_error("newton solver did not converge (time = %g, norm = %g)", *time, norm);
     }
 
     equations_residual(eqns, derivative, residual);
