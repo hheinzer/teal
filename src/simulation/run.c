@@ -41,9 +41,9 @@ double simulation_run(Simulation *sim)
     double threshold = sim->termination.threshold;
 
     double time = 0;
-    int index = 0;
+    int index = teal_restart_index();
     if (teal.restart) {
-        equations_read(eqns, teal.restart, &time, &index);
+        equations_read(eqns, teal.restart, &time);
     }
 
     if (prefix[0]) {

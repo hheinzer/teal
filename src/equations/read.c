@@ -1,6 +1,5 @@
 #include <assert.h>
 #include <float.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "equations.h"
@@ -177,12 +176,9 @@ static void read_cell_data(const Equations *eqns, int num_cells, hid_t loc)
     teal_free(center);
 }
 
-void equations_read(const Equations *eqns, const char *fname, double *time, int *index)
+void equations_read(const Equations *eqns, const char *fname, double *time)
 {
-    assert(eqns && fname && time && index);
-
-    char *underscore = strrchr(fname, '_');
-    *index = underscore ? ((int)strtol(underscore + 1, 0, 10) + 1) : 0;
+    assert(eqns && fname && time);
 
     hid_t file = h5io_file_open(fname);
     hid_t vtkhdf = h5io_group_open("VTKHDF", file);

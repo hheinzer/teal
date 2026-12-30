@@ -12,7 +12,7 @@ static void link_mesh_data(const char *name, hid_t loc)
 {
     String lname;
     char *slash = strrchr(name, '/');
-    sprintf(lname, "%s_mesh.hdf", slash ? (slash + 1) : name);
+    sprintf(lname, "%s_%05d_mesh.hdf", slash ? (slash + 1) : name, teal_restart_index());
 
     h5io_link_create(lname, "/VTKHDF/NumberOfPoints", "NumberOfPoints", loc);
     h5io_link_create(lname, "/VTKHDF/NumberOfCells", "NumberOfCells", loc);

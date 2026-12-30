@@ -20,7 +20,7 @@ def blasius(eta_max, n=2000, fpp0=0.332057336215):
 
 
 def main():
-    fname = sorted(glob("bin/blasius/run_0*.hdf"))[-1]
+    fname = sorted(glob("bin/blasius/run_?????.hdf"))[-1]
     mesh = pv.read(fname)
     mesh.cell_data.remove("vtkGhostType")
     mesh = mesh.clip(normal="y", origin=(0, 0.2, 0))

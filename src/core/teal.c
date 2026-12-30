@@ -225,3 +225,12 @@ void teal_free(void *ptr)
 
     free(((Alloc *)ptr)[-1].base);
 }
+
+int teal_restart_index(void)
+{
+    if (!teal.restart) {
+        return 0;
+    }
+    char *underscore = strrchr(teal.restart, '_');
+    return underscore ? ((int)strtol(underscore + 1, 0, 10) + 1) : 0;
+}

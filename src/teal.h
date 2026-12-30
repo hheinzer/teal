@@ -37,3 +37,6 @@ void *teal_realloc(void *ptr, int num, size_t size);
 
 // Free memory allocated with `teal_calloc` or `teal_realloc`.
 void teal_free(void *ptr);
+
+// Return the index of the first output file after a restart, or zero without a restart.
+int teal_restart_index(void);

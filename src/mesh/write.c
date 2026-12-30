@@ -187,7 +187,7 @@ void mesh_write(const Mesh *mesh, const char *name)
     assert(mesh && name);
 
     String fname;
-    sprintf(fname, "%s_mesh.hdf", name);
+    sprintf(fname, "%s_%05d_mesh.hdf", name, teal_restart_index());
 
     hid_t file = h5io_file_create(fname);
     hid_t vtkhdf = h5io_group_create("VTKHDF", file);
