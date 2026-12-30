@@ -76,8 +76,5 @@ void simulation_summary(const Simulation *sim);
 // Run the simulation to completion and return the final time.
 double simulation_run(Simulation *sim);
 
-// Compute the L2 error norm against the reference solution at the given time.
-void simulation_error(const Simulation *sim, double time, void *norm);
-
 // Release all simulation resources.
 void simulation_destroy(Simulation *sim);

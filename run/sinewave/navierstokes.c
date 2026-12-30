@@ -2,6 +2,8 @@
 
 #include <math.h>
 
+#include "analysis.h"
+
 static const double a = 0.1, b = M_PI, c = 2 * M_PI;
 
 static void exact(void *primitive_, const double *property, Vector center, double time,
@@ -64,7 +66,7 @@ int main(int argc, char **argv)
     simulation_summary(sim);
 
     double time = simulation_run(sim);
-    simulation_error(sim, time, 0);
+    analysis_error(sim, time, 0);
 
     simulation_destroy(sim);
     equations_destroy(eqns);

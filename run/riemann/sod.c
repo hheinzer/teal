@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "analysis.h"
 #include "euler.h"
 
 static void exact(void *primitive_, const double *property, Vector center, double time,
@@ -46,7 +47,7 @@ int main(int argc, char **argv)
     simulation_summary(sim);
 
     double time = simulation_run(sim);
-    simulation_error(sim, time, 0);
+    analysis_error(sim, time, 0);
 
     simulation_destroy(sim);
     equations_destroy(eqns);

@@ -1,5 +1,6 @@
 #include <math.h>
 
+#include "analysis.h"
 #include "euler.h"
 
 static double wrap(double x, double xmin, double xmax)
@@ -49,7 +50,7 @@ int main(int argc, char **argv)
     simulation_summary(sim);
 
     double time = simulation_run(sim);
-    simulation_error(sim, time, 0);
+    analysis_error(sim, time, 0);
 
     simulation_destroy(sim);
     equations_destroy(eqns);

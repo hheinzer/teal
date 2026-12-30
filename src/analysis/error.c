@@ -1,11 +1,11 @@
 #include <assert.h>
 #include <stdio.h>
 
+#include "analysis.h"
 #include "equations.h"
-#include "simulation.h"
 #include "teal.h"
 
-void simulation_error(const Simulation *sim, double time, void *norm_)
+void analysis_error(const Simulation *sim, double time, void *norm_)
 {
     assert(sim);
 
