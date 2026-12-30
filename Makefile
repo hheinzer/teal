@@ -53,10 +53,10 @@ test: $(filter bin/test/%, $(BIN)) | $(filter test/%, $(MSH))
 
 check: compile_commands.json
 	@cppcheck --project=compile_commands.json --check-level=exhaustive --enable=all \
-		--suppress=checkersReport --suppress=missingIncludeSystem \
+		--error-exitcode=1 --suppress=checkersReport --suppress=missingIncludeSystem \
 		--suppress=constVariablePointer --suppress=constVariable --suppress=unusedFunction
 
-tidy: $(OBJ) compile_commands.json
+tidy: compile_commands.json | $(EXT)/lib/libhdf5.a
 	@clang-tidy --quiet $$(find src run test -type f -name '*.[ch]')
 
 format:
