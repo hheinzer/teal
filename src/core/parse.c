@@ -192,10 +192,8 @@ static int refill(Buffer *buffer)
 
 static char *next_token(Buffer *buffer)
 {
-    if (buffer->beg >= buffer->end) {
-        if (!refill(buffer)) {
-            return 0;
-        }
+    if (buffer->beg >= buffer->end && !refill(buffer)) {
+        return 0;
     }
 
     while (1) {

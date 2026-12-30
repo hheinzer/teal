@@ -637,10 +637,9 @@ static void determine_owners(Node *node, const long *node_idx, int num_nodes, in
     for (int rank = 0; rank < sync.size; rank++) {
         for (int i = 0; i < num; i++) {
             long key = node[i].old;
-            if (search(&key, node_idx, num_nodes, sizeof(*node_idx), compare_long)) {
-                if (sync.rank < node[i].rank) {
-                    node[i].rank = sync.rank;
-                }
+            if (search(&key, node_idx, num_nodes, sizeof(*node_idx), compare_long) &&
+                sync.rank < node[i].rank) {
+                node[i].rank = sync.rank;
             }
         }
         sync_rotate(node, &num, cap, type, 1);
