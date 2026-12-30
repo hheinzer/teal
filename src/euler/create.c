@@ -2,6 +2,7 @@
 #include <math.h>
 
 #include "euler.h"
+#include "floor.h"
 
 double euler_timestep(const void *primitive_, const double *property, double volume,
                       Vector projection)
@@ -24,11 +25,13 @@ void euler_primitive(void *primitive_, const void *conserved_, const double *pro
     const EulerConserved *conserved = conserved_;
     double gamma = property[EULER_HEAT_CAPACITY_RATIO];
 
-    primitive->density = fmax(1e-8, conserved->density);
+    double density = conserved->density;
+    primitive->density = (density < state_floor) ? state_floor : density;
     primitive->velocity = vector_div(conserved->momentum, primitive->density);
-    primitive->pressure =
-        fmax(1e-8, (gamma - 1) * (conserved->energy -
-                                  (vector_dot(conserved->momentum, primitive->velocity) / 2)));
+
+    double pressure = (gamma - 1) * (conserved->energy -
+                                     (vector_dot(conserved->momentum, primitive->velocity) / 2));
+    primitive->pressure = (pressure < state_floor) ? state_floor : pressure;
 }
 
 void euler_conserved(void *conserved_, const void *primitive_, const double *property)

@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "euler.h"
+#include "floor.h"
 #include "teal.h"
 
 static void symmetry(void *outer_, const void *inner_, const double *property, Matrix basis,
@@ -126,9 +127,9 @@ static void local_to_global(EulerPrimitive *global, Euler local, const double *p
     local.velocity = vector_div(local.momentum, local.density);
     local.pressure = (property[EULER_HEAT_CAPACITY_RATIO] - 1) *
                      (local.energy - (vector_dot(local.momentum, local.velocity) / 2));
-    global->density = fmax(1e-8, local.density);
+    global->density = (local.density < state_floor) ? state_floor : local.density;
     global->velocity = matrix_vector(matrix_transpose(basis), local.velocity);
-    global->pressure = fmax(1e-8, local.pressure);
+    global->pressure = (local.pressure < state_floor) ? state_floor : local.pressure;
 }
 
 static void farfield(void *outer_, const void *inner_, const double *property, Matrix basis,
