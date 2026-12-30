@@ -1,6 +1,4 @@
 #include <assert.h>
-#include <float.h>
-#include <limits.h>
 #include <math.h>
 #include <mpi.h>
 #include <signal.h>
@@ -104,10 +102,10 @@ double simulation_run(Simulation *sim)
             if (prefix[0]) {
                 equations_write(eqns, prefix, time, index++);
             }
-            if (sim->time.out < DBL_MAX) {
+            if (has_reached(time, out_time)) {
                 out_time += sim->time.out;
             }
-            if (sim->iter.out < INT_MAX) {
+            if (iter >= out_iter) {
                 out_iter += sim->iter.out;
             }
             teal_print("\t %13d %13g %13g %13g %13g", iter, time, step0, max_residual,
