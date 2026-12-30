@@ -34,19 +34,26 @@ void analysis_polar(const Simulation *sim, const char *entity, const void *refer
     int idx = entity_index(mesh, entity);
     int num = face_off[idx + 1] - face_off[idx];
 
-    EulerConserved *flux = teal_calloc(num, sizeof(*flux));
-    equations_flux(eqns, entity, eqns->primitive.data, flux, time);
+    EulerConserved *convective = teal_calloc(num, sizeof(*convective));
+    EulerConserved *viscous = teal_calloc(num, sizeof(*viscous));
+    equations_flux(eqns, entity, eqns->primitive.data, convective, viscous, time);
 
     Vector *center = teal_calloc(num, sizeof(*center));
     double *pressure_c = teal_calloc(num, sizeof(*pressure_c));
+    Vector *friction_c = teal_calloc(num, sizeof(*friction_c));
     Vector coef = {0};
     double dynamic_pressure = reference->density * vector_norm2(reference->velocity) / 2;
     for (int i = face_off[idx], j = 0; i < face_off[idx + 1]; i++, j++) {
         double area = mesh->faces.area[i];
         Vector normal = mesh->faces.basis[i].x;
-        Vector force = vector_sub(flux[j].momentum, vector_mul(reference->pressure, normal));
+        Vector pressure =
+            vector_sub(convective[j].momentum, vector_mul(reference->pressure, normal));
+        Vector stress = vector_mul(-1, viscous[j].momentum);
+        Vector shear = vector_sub(stress, vector_mul(vector_dot(stress, normal), normal));
+        Vector force = vector_add(pressure, stress);
         center[j] = mesh->faces.center[i];
-        pressure_c[j] = vector_dot(force, normal) / dynamic_pressure;
+        pressure_c[j] = vector_dot(pressure, normal) / dynamic_pressure;
+        friction_c[j] = vector_div(shear, dynamic_pressure);
         coef.x += (force.x * area) / (dynamic_pressure * length);
         coef.y += (force.y * area) / (dynamic_pressure * length);
     }
@@ -72,13 +79,16 @@ void analysis_polar(const Simulation *sim, const char *entity, const void *refer
         h5io_dataset_write("alpha", &alpha_deg, root, 1, H5T_NATIVE_DOUBLE, file);
         h5io_dataset_write("center", center, num, 3, H5T_NATIVE_DOUBLE, file);
         h5io_dataset_write("pressure_c", pressure_c, num, 1, H5T_NATIVE_DOUBLE, file);
+        h5io_dataset_write("friction_c", friction_c, num, 3, H5T_NATIVE_DOUBLE, file);
         h5io_dataset_write("lift_c", &lift_c, root, 1, H5T_NATIVE_DOUBLE, file);
         h5io_dataset_write("drag_c", &drag_c, root, 1, H5T_NATIVE_DOUBLE, file);
 
         h5io_file_close(file);
     }
 
+    teal_free(friction_c);
     teal_free(pressure_c);
     teal_free(center);
-    teal_free(flux);
+    teal_free(viscous);
+    teal_free(convective);
 }

@@ -45,15 +45,11 @@ static void compute_convective_flux_O1(const Equations *eqns, const void *primit
     double *property = eqns->properties.data;
 
     Convective *convective = eqns->convective.flux;
-    double flux_f[stride_c];
 
     for (int i = face_off[index], j = 0; i < face_off[index + 1]; i++, j++) {
         int left = cell_idx[i].left;
         int right = cell_idx[i].right;
-        convective(flux_f, primitive[left], primitive[right], property, basis[i]);
-        for (int k = 0; k < stride_c; k++) {
-            flux[j][k] += flux_f[k];
-        }
+        convective(flux[j], primitive[left], primitive[right], property, basis[i]);
     }
 }
 
@@ -76,7 +72,6 @@ static void compute_viscous_flux_O2(const Equations *eqns, const void *primitive
     Viscous *viscous = eqns->viscous.flux;
     double primitive_m[stride_p];
     Vector gradient_m[stride_p];
-    double flux_f[stride_c];
 
     for (int i = face_off[index], j = 0; i < face_off[index + 1]; i++, j++) {
         int left = cell_idx[i].left;
@@ -84,10 +79,7 @@ static void compute_viscous_flux_O2(const Equations *eqns, const void *primitive
         face_average(primitive_m, primitive[left], primitive[right], stride_p);
         memcpy(gradient_m, gradient[left], sizeof(gradient_m));
         face_correct(gradient_m, primitive[left], primitive[right], correction[i], stride_p);
-        viscous(flux_f, primitive_m, gradient_m, property, basis[i]);
-        for (int k = 0; k < stride_c; k++) {
-            flux[j][k] -= flux_f[k];
-        }
+        viscous(flux[j], primitive_m, gradient_m, property, basis[i]);
     }
 }
 
@@ -109,34 +101,31 @@ static void compute_convective_flux_O2(const Equations *eqns, const void *primit
 
     Convective *convective = eqns->convective.flux;
     double primitive_l[stride_p];
-    double flux_f[stride_c];
 
     for (int i = face_off[index], j = 0; i < face_off[index + 1]; i++, j++) {
         int left = cell_idx[i].left;
         int right = cell_idx[i].right;
         face_reconstruct(primitive_l, primitive[left], gradient[left], offset[i].left, stride_p);
-        convective(flux_f, primitive_l, primitive[right], property, basis[i]);
-        for (int k = 0; k < stride_c; k++) {
-            flux[j][k] += flux_f[k];
-        }
+        convective(flux[j], primitive_l, primitive[right], property, basis[i]);
     }
 }
 
-void equations_flux(const Equations *eqns, const char *entity, void *primitive, void *flux,
-                    double time)
+void equations_flux(const Equations *eqns, const char *entity, void *primitive, void *convective,
+                    void *viscous, double time)
 {
     assert(eqns && entity && primitive);
 
     int index = entity_index(eqns->mesh, entity);
 
-    initialize_flux(eqns, flux, index);
+    initialize_flux(eqns, convective, index);
+    initialize_flux(eqns, viscous, index);
 
     equations_boundary(eqns, primitive, time);
 
     switch (eqns->space_order) {
         case 1: {
             if (eqns->convective.flux) {
-                compute_convective_flux_O1(eqns, primitive, flux, index);
+                compute_convective_flux_O1(eqns, primitive, convective, index);
             }
             break;
         }
@@ -148,7 +137,7 @@ void equations_flux(const Equations *eqns, const char *entity, void *primitive, 
             equations_gradient(eqns, primitive, gradient);
 
             if (eqns->viscous.flux) {
-                compute_viscous_flux_O2(eqns, primitive, flux, gradient, index);
+                compute_viscous_flux_O2(eqns, primitive, viscous, gradient, index);
             }
 
             if (eqns->limiter.kind != NONE) {
@@ -157,7 +146,7 @@ void equations_flux(const Equations *eqns, const char *entity, void *primitive, 
 
             if (eqns->convective.flux) {
                 equations_boundary_face(eqns, primitive, gradient, time);
-                compute_convective_flux_O2(eqns, primitive, flux, gradient, index);
+                compute_convective_flux_O2(eqns, primitive, convective, gradient, index);
             }
 
             teal_free(gradient);

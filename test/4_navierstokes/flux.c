@@ -62,14 +62,18 @@ static double test_flux(int space_order)
     }
 
     for (int i = eqns->mesh->entities.num_inner; i < eqns->mesh->entities.off_boundary; i++) {
-        double (*flux)[stride] = teal_calloc(face_off[i + 1] - face_off[i], sizeof(*flux));
-        equations_flux(eqns, eqns->mesh->entities.name[i], eqns->primitive.data, flux, 0);
+        int num_faces = face_off[i + 1] - face_off[i];
+        double (*convective)[stride] = teal_calloc(num_faces, sizeof(*convective));
+        double (*viscous)[stride] = teal_calloc(num_faces, sizeof(*viscous));
+        equations_flux(eqns, eqns->mesh->entities.name[i], eqns->primitive.data, convective,
+                       viscous, 0);
         for (int j = face_off[i], k = 0; j < face_off[i + 1]; j++, k++) {
             for (int l = 0; l < stride; l++) {
-                sum[l] += area[j] * flux[k][l];
+                sum[l] += area[j] * (convective[k][l] - viscous[k][l]);
             }
         }
-        teal_free(flux);
+        teal_free(convective);
+        teal_free(viscous);
     }
     sync_sum(sum, stride, MPI_DOUBLE);
 
