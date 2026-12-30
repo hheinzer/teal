@@ -59,13 +59,15 @@ double simulation_run(Simulation *sim)
 
     signal(SIGINT, handler);
     signal(SIGTERM, handler);
+    signal(SIGUSR1, handler);
 
     double wtime_beg = MPI_Wtime();
     double wtime_last = wtime_beg;
 
     int iter = 0;
     int has_converged = 0;
-    while (iter < max_iter && is_less(time, max_time) && !has_converged && !sig_terminate) {
+    int has_terminated = 0;
+    while (iter < max_iter && is_less(time, max_time) && !has_converged && !has_terminated) {
         double max_step = fmin(max_time, out_time) - time;
         double step0 = advance(eqns, &time, residual, max_step, courant, context);
         iter += 1;
@@ -84,10 +86,12 @@ double simulation_run(Simulation *sim)
             has_converged = ((variable >= 0) ? residual[variable] : max_residual) < threshold;
         }
 
+        has_terminated = sig_terminate;
+
         int has_reached_time = is_greater_equal(time, fmin(max_time, out_time));
         int has_reached_iter = iter >= ((out_iter < max_iter) ? out_iter : max_iter);
 
-        if (has_reached_time || has_reached_iter || has_converged || sig_terminate) {
+        if (has_reached_time || has_reached_iter || has_converged || has_terminated) {
             double wtime_now = MPI_Wtime();
             if (prefix[0]) {
                 equations_write(eqns, prefix, time, index++);
@@ -108,6 +112,7 @@ double simulation_run(Simulation *sim)
 
     signal(SIGINT, SIG_DFL);
     signal(SIGTERM, SIG_DFL);
+    signal(SIGUSR1, SIG_DFL);
 
     teal_print("\t computation time : %g", wtime_end - wtime_beg);
 
