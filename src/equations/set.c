@@ -68,8 +68,9 @@ void equations_set_limiter(Equations *eqns, const char *name, double coefficient
     }
 }
 
-void equations_set_boundary_condition(Equations *eqns, const char *entity, const char *name,
-                                      Compute *compute, const void *context)
+void equations_set_boundary_condition(Equations *eqns, const char *entity,
+                                      const char *name, Compute *compute,
+                                      const void *context)
 {
     assert(eqns && entity);
 
@@ -96,8 +97,8 @@ void equations_set_boundary_condition(Equations *eqns, const char *entity, const
     teal_error("invalid entity (%s)", entity);
 }
 
-void equations_set_initial_condition(Equations *eqns, const char *entity, Compute *compute,
-                                     const void *initial)
+void equations_set_initial_condition(Equations *eqns, const char *entity,
+                                     Compute *compute, const void *initial)
 {
     assert(eqns && entity);
 

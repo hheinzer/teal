@@ -43,8 +43,8 @@ static Slice slice_rank(long total)
     return (Slice){beg, end};
 }
 
-static void read_variables(const EquationsVariables *variables, int num_cells, void *data_,
-                           hid_t loc)
+static void read_variables(const EquationsVariables *variables, int num_cells,
+                           void *data_, hid_t loc)
 {
     if (variables->num == 0) {
         return;
@@ -69,7 +69,8 @@ static void read_variables(const EquationsVariables *variables, int num_cells, v
     int off = 0;
     for (int i = 0; i < num; i++) {
         double (*buf)[dimension[i]] = buf_;
-        h5io_dataset_read(name[i], buf, num_cells, dimension[i], H5T_NATIVE_DOUBLE, loc);
+        h5io_dataset_read(name[i], buf, num_cells, dimension[i], H5T_NATIVE_DOUBLE,
+                          loc);
         for (int j = 0; j < num_cells; j++) {
             memcpy(&data[j][off], buf[j], sizeof(*buf));
         }

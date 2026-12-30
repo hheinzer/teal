@@ -118,7 +118,8 @@ static double test_friction(const char *prefix)
 
     Simulation *sim = simulation_create(eqns, prefix);
 
-    NavierStokesPrimitive reference = {.density = 2, .velocity = {.x = 1}, .pressure = 10};
+    NavierStokesPrimitive reference = {
+        .density = 2, .velocity = {.x = 1}, .pressure = 10};
     analysis_polar(sim, "bottom", &reference, 1, 0);
 
     int num = 0;

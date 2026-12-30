@@ -24,13 +24,17 @@ void h5io_group_close(hid_t group);
 void h5io_attribute_read(const char *name, void *buf, int num, hid_t type, hid_t loc);
 
 // Write an attribute from `buf` (string attributes use `num` as buffer size).
-void h5io_attribute_write(const char *name, const void *buf, int num, hid_t type, hid_t loc);
+void h5io_attribute_write(const char *name, const void *buf, int num, hid_t type,
+                          hid_t loc);
 
 // Read a dataset slice of shape `[num, len]` (or `[num]` if `len == 1`).
-void h5io_dataset_read(const char *name, void *buf, int num, int len, hid_t type, hid_t loc);
+void h5io_dataset_read(const char *name, void *buf, int num, int len, hid_t type,
+                       hid_t loc);
 
 // Write a dataset slice of shape `[num, len]` (or `[num]` if `len == 1`).
-void h5io_dataset_write(const char *name, const void *buf, int num, int len, hid_t type, hid_t loc);
+void h5io_dataset_write(const char *name, const void *buf, int num, int len, hid_t type,
+                        hid_t loc);
 
 // Create an external link in `loc` named `name` that points to `file:object`.
-void h5io_link_create(const char *file, const char *object, const char *name, hid_t loc);
+void h5io_link_create(const char *file, const char *object, const char *name,
+                      hid_t loc);

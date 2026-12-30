@@ -8,7 +8,9 @@
 #include "utils.h"
 
 #define ensure(expr) \
-    ((expr) ? (void)0 : teal_error("`%s` failed (%s:%d: %s)", #expr, __FILE__, __LINE__, __func__))
+    ((expr)          \
+         ? (void)0   \
+         : teal_error("`%s` failed (%s:%d: %s)", #expr, __FILE__, __LINE__, __func__))
 
 static void validate_unique(const Vector *point, int num)
 {
@@ -52,7 +54,8 @@ static void validate_nodes(const Mesh *mesh)
             ensure(!(beg_global <= global[i] && global[i] < end_global));
         }
     }
-    ensure(unique(global, mesh->nodes.num, sizeof(*global), compare_long) == mesh->nodes.num);
+    ensure(unique(global, mesh->nodes.num, sizeof(*global), compare_long) ==
+           mesh->nodes.num);
     teal_free(global);
 
     Vector *coord = teal_calloc(mesh->nodes.num, sizeof(*coord));
@@ -68,7 +71,8 @@ static void validate_nodes(const Mesh *mesh)
     validate_unique(mesh->nodes.coord, mesh->nodes.num);
 }
 
-static void validate_graph(Graph graph, int num, int min_deg, int max_deg, int min_idx, int max_idx)
+static void validate_graph(Graph graph, int num, int min_deg, int max_deg, int min_idx,
+                           int max_idx)
 {
     ensure(graph.off[0] == 0);
     for (int i = 0; i < num; i++) {
@@ -106,8 +110,10 @@ static void validate_cells(const Mesh *mesh)
     ensure(mesh->cells.off_boundary <= mesh->cells.off_periodic);
     ensure(mesh->cells.off_periodic <= mesh->cells.num);
 
-    validate_graph(mesh->cells.node, mesh->cells.num, 3, MAX_CELL_NODES, 0, mesh->nodes.num - 1);
-    validate_graph(mesh->cells.cell, mesh->cells.num, 1, MAX_CELL_FACES, 0, mesh->cells.num - 1);
+    validate_graph(mesh->cells.node, mesh->cells.num, 3, MAX_CELL_NODES, 0,
+                   mesh->nodes.num - 1);
+    validate_graph(mesh->cells.cell, mesh->cells.num, 1, MAX_CELL_FACES, 0,
+                   mesh->cells.num - 1);
 
     for (int i = 0; i < mesh->cells.num; i++) {
         for (int j = mesh->cells.cell.off[i]; j < mesh->cells.cell.off[i + 1]; j++) {
@@ -135,7 +141,8 @@ static void validate_faces(const Mesh *mesh)
     ensure(mesh->faces.num_inner <= mesh->faces.off_boundary);
     ensure(mesh->faces.off_boundary <= mesh->faces.num);
 
-    validate_graph(mesh->faces.node, mesh->faces.num, 3, MAX_FACE_NODES, 0, mesh->nodes.num - 1);
+    validate_graph(mesh->faces.node, mesh->faces.num, 3, MAX_FACE_NODES, 0,
+                   mesh->nodes.num - 1);
 
     for (int i = 0; i < mesh->faces.num; i++) {
         int left = mesh->faces.cell_idx[i].left;
@@ -193,7 +200,8 @@ static void validate_entities(const Mesh *mesh)
     }
     ensure(mesh->entities.cell_off[mesh->entities.num] == mesh->cells.off_periodic);
     ensure(mesh->entities.cell_off[mesh->entities.num_inner] == mesh->cells.num_inner);
-    ensure(mesh->entities.cell_off[mesh->entities.off_boundary] == mesh->cells.off_boundary);
+    ensure(mesh->entities.cell_off[mesh->entities.off_boundary] ==
+           mesh->cells.off_boundary);
 
     for (int i = 0; i < mesh->entities.num; i++) {
         if (i < mesh->entities.num_inner) {
@@ -203,7 +211,8 @@ static void validate_entities(const Mesh *mesh)
     }
     ensure(mesh->entities.face_off[mesh->entities.num] <= mesh->faces.num);
     ensure(mesh->entities.face_off[mesh->entities.num_inner] == mesh->faces.num_inner);
-    ensure(mesh->entities.face_off[mesh->entities.off_boundary] == mesh->faces.off_boundary);
+    ensure(mesh->entities.face_off[mesh->entities.off_boundary] ==
+           mesh->faces.off_boundary);
 
     for (int i = mesh->entities.num_inner; i < mesh->entities.num; i++) {
         int num_cells = mesh->entities.cell_off[i + 1] - mesh->entities.cell_off[i];
@@ -232,10 +241,10 @@ static void validate_neighbors(const Mesh *mesh)
     for (int i = 0; i < mesh->neighbors.num; i++) {
         ensure(mesh->neighbors.rank[i] >= 0);
         ensure(mesh->neighbors.rank[i] < sync.size);
-        sync_irecv(&req_recv[i], &rank[i], 1, mesh->neighbors.rank[i], mesh->neighbors.tag[i][0],
-                   MPI_INT, 1);
-        sync_isend(&req_send[i], &sync.rank, 1, mesh->neighbors.rank[i], mesh->neighbors.tag[i][1],
-                   MPI_INT, 1);
+        sync_irecv(&req_recv[i], &rank[i], 1, mesh->neighbors.rank[i],
+                   mesh->neighbors.tag[i][0], MPI_INT, 1);
+        sync_isend(&req_send[i], &sync.rank, 1, mesh->neighbors.rank[i],
+                   mesh->neighbors.tag[i][1], MPI_INT, 1);
     }
     MPI_Waitall(mesh->neighbors.num, req_recv, MPI_STATUSES_IGNORE);
     MPI_Waitall(mesh->neighbors.num, req_send, MPI_STATUSES_IGNORE);
@@ -252,7 +261,8 @@ static void validate_neighbors(const Mesh *mesh)
     }
     ensure(mesh->neighbors.recv_off[mesh->neighbors.num] == mesh->cells.num);
 
-    validate_graph(mesh->neighbors.send, mesh->neighbors.num, -1, -1, 0, mesh->cells.num_inner - 1);
+    validate_graph(mesh->neighbors.send, mesh->neighbors.num, -1, -1, 0,
+                   mesh->cells.num_inner - 1);
 }
 
 void mesh_validate(const Mesh *mesh)

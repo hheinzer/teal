@@ -139,7 +139,8 @@ void h5io_attribute_read(const char *name, void *buf, int num, hid_t type, hid_t
     }
 }
 
-void h5io_attribute_write(const char *name, const void *buf, int num, hid_t type, hid_t loc)
+void h5io_attribute_write(const char *name, const void *buf, int num, hid_t type,
+                          hid_t loc)
 {
     assert(name && buf && num > 0 && type >= 0 && loc >= 0);
 
@@ -188,7 +189,8 @@ static int dataset_dims_match(hid_t dset, int rank, hsize_t num, hsize_t len)
     return match;
 }
 
-void h5io_dataset_read(const char *name, void *buf, int num, int len, hid_t type, hid_t loc)
+void h5io_dataset_read(const char *name, void *buf, int num, int len, hid_t type,
+                       hid_t loc)
 {
     assert(name && (buf || num == 0) && num >= 0 && len > 0 && type >= 0 && loc >= 0);
 
@@ -230,7 +232,8 @@ void h5io_dataset_read(const char *name, void *buf, int num, int len, hid_t type
     }
 }
 
-void h5io_dataset_write(const char *name, const void *buf, int num, int len, hid_t type, hid_t loc)
+void h5io_dataset_write(const char *name, const void *buf, int num, int len, hid_t type,
+                        hid_t loc)
 {
     assert(name && (buf || num == 0) && num >= 0 && len > 0 && type >= 0 && loc >= 0);
 
@@ -248,7 +251,8 @@ void h5io_dataset_write(const char *name, const void *buf, int num, int len, hid
 
     hid_t fspace = H5Screate_simple(rank, dims, 0);
 
-    hid_t dset = H5Dcreate2(loc, name, type, fspace, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    hid_t dset =
+        H5Dcreate2(loc, name, type, fspace, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
 
     hsize_t count[2] = {num, len};
     hid_t mspace = H5Screate_simple(rank, count, 0);

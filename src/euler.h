@@ -29,4 +29,5 @@ Convert euler_primitive, euler_conserved;
 Equations *euler_create(const Mesh *mesh);
 
 // Solve the exact Riemann problem for the Euler equations.
-EulerPrimitive euler_riemann(EulerPrimitive left, EulerPrimitive right, double gamma, double loc);
+EulerPrimitive euler_riemann(EulerPrimitive left, EulerPrimitive right, double gamma,
+                             double loc);

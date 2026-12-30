@@ -42,14 +42,16 @@ void analysis_polar(const Simulation *sim, const char *entity, const void *refer
     double *pressure_c = teal_calloc(num, sizeof(*pressure_c));
     Vector *friction_c = teal_calloc(num, sizeof(*friction_c));
     Vector coef = {0};
-    double dynamic_pressure = reference->density * vector_norm2(reference->velocity) / 2;
+    double dynamic_pressure =
+        reference->density * vector_norm2(reference->velocity) / 2;
     for (int i = face_off[idx], j = 0; i < face_off[idx + 1]; i++, j++) {
         double area = mesh->faces.area[i];
         Vector normal = mesh->faces.basis[i].x;
         Vector pressure =
             vector_sub(convective[j].momentum, vector_mul(reference->pressure, normal));
         Vector stress = vector_mul(-1, viscous[j].momentum);
-        Vector shear = vector_sub(stress, vector_mul(vector_dot(stress, normal), normal));
+        Vector shear =
+            vector_sub(stress, vector_mul(vector_dot(stress, normal), normal));
         Vector force = vector_add(pressure, stress);
         center[j] = mesh->faces.center[i];
         pressure_c[j] = vector_dot(pressure, normal) / dynamic_pressure;

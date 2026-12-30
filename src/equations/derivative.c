@@ -16,7 +16,8 @@ static void initialize_derivative(const Equations *eqns, void *derivative_)
     memset(derivative, 0, num_inner * sizeof(*derivative));
 }
 
-static void integrate_convective_flux_O1(const Equations *eqns, void *primitive_, void *derivative_)
+static void integrate_convective_flux_O1(const Equations *eqns, void *primitive_,
+                                         void *derivative_)
 {
     int num_faces = eqns->mesh->faces.num;
     int num_inner = eqns->mesh->faces.num_inner;
@@ -99,7 +100,8 @@ static void integrate_viscous_flux_O2(const Equations *eqns, const void *primiti
         int right = cell_idx[i].right;
         face_average(primitive_m, primitive[left], primitive[right], stride_p);
         face_average(gradient_m, gradient[left], gradient[right], 3 * stride_p);
-        face_correct(gradient_m, primitive[left], primitive[right], correction[i], stride_p);
+        face_correct(gradient_m, primitive[left], primitive[right], correction[i],
+                     stride_p);
         viscous(flux, primitive_m, gradient_m, property, basis[i]);
         for (int j = 0; j < stride_c; j++) {
             derivative[left][j] -= flux[j] * area[i];
@@ -112,7 +114,8 @@ static void integrate_viscous_flux_O2(const Equations *eqns, const void *primiti
         int right = cell_idx[i].right;
         face_average(primitive_m, primitive[left], primitive[right], stride_p);
         memcpy(gradient_m, gradient[left], sizeof(gradient_m));
-        face_correct(gradient_m, primitive[left], primitive[right], correction[i], stride_p);
+        face_correct(gradient_m, primitive[left], primitive[right], correction[i],
+                     stride_p);
         viscous(flux, primitive_m, gradient_m, property, basis[i]);
         for (int j = 0; j < stride_c; j++) {
             derivative[left][j] -= flux[j] * area[i];
@@ -126,7 +129,8 @@ static void integrate_viscous_flux_O2(const Equations *eqns, const void *primiti
         int right = cell_idx[i].right;
         face_average(primitive_m, primitive[left], primitive[right], stride_p);
         face_average(gradient_m, gradient[left], gradient[right], 3 * stride_p);
-        face_correct(gradient_m, primitive[left], primitive[right], correction[i], stride_p);
+        face_correct(gradient_m, primitive[left], primitive[right], correction[i],
+                     stride_p);
         viscous(flux, primitive_m, gradient_m, property, basis[i]);
         for (int j = 0; j < stride_c; j++) {
             derivative[left][j] -= flux[j] * area[i];
@@ -164,8 +168,10 @@ static void integrate_convective_flux_O2(const Equations *eqns, const void *prim
     for (int i = 0; i < num_inner; i++) {
         int left = cell_idx[i].left;
         int right = cell_idx[i].right;
-        face_reconstruct(primitive_l, primitive[left], gradient[left], offset[i].left, stride_p);
-        face_reconstruct(primitive_r, primitive[right], gradient[right], offset[i].right, stride_p);
+        face_reconstruct(primitive_l, primitive[left], gradient[left], offset[i].left,
+                         stride_p);
+        face_reconstruct(primitive_r, primitive[right], gradient[right],
+                         offset[i].right, stride_p);
         convective(flux, primitive_l, primitive_r, property, basis[i]);
         for (int j = 0; j < stride_c; j++) {
             derivative[left][j] += flux[j] * area[i];
@@ -176,7 +182,8 @@ static void integrate_convective_flux_O2(const Equations *eqns, const void *prim
     for (int i = num_inner; i < off_boundary; i++) {
         int left = cell_idx[i].left;
         int right = cell_idx[i].right;
-        face_reconstruct(primitive_l, primitive[left], gradient[left], offset[i].left, stride_p);
+        face_reconstruct(primitive_l, primitive[left], gradient[left], offset[i].left,
+                         stride_p);
         convective(flux, primitive_l, primitive[right], property, basis[i]);
         for (int j = 0; j < stride_c; j++) {
             derivative[left][j] += flux[j] * area[i];
@@ -188,8 +195,10 @@ static void integrate_convective_flux_O2(const Equations *eqns, const void *prim
     for (int i = off_boundary; i < num_faces; i++) {
         int left = cell_idx[i].left;
         int right = cell_idx[i].right;
-        face_reconstruct(primitive_l, primitive[left], gradient[left], offset[i].left, stride_p);
-        face_reconstruct(primitive_r, primitive[right], gradient[right], offset[i].right, stride_p);
+        face_reconstruct(primitive_l, primitive[left], gradient[left], offset[i].left,
+                         stride_p);
+        face_reconstruct(primitive_r, primitive[right], gradient[right],
+                         offset[i].right, stride_p);
         convective(flux, primitive_l, primitive_r, property, basis[i]);
         for (int j = 0; j < stride_c; j++) {
             derivative[left][j] += flux[j] * area[i];
@@ -199,8 +208,8 @@ static void integrate_convective_flux_O2(const Equations *eqns, const void *prim
     equations_exchange_wait_send(eqns, exchange);
 }
 
-static void finalize_derivative(const Equations *eqns, const void *primitive_, void *derivative_,
-                                double time)
+static void finalize_derivative(const Equations *eqns, const void *primitive_,
+                                void *derivative_, double time)
 {
     int num_inner = eqns->mesh->cells.num_inner;
     double *volume = eqns->mesh->cells.volume;
@@ -239,7 +248,8 @@ static void finalize_derivative(const Equations *eqns, const void *primitive_, v
     }
 }
 
-void equations_derivative(const Equations *eqns, void *primitive, void *derivative, double time)
+void equations_derivative(const Equations *eqns, void *primitive, void *derivative,
+                          double time)
 {
     assert(eqns && primitive && derivative);
 

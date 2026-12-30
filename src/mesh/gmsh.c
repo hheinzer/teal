@@ -607,7 +607,8 @@ static int32_t *get_physical_tags(const ElementBlock *block, const Gmsh *gmsh,
                 }
             }
             teal_error("could not find volume entity (%d)", block->entity_tag);
-        default: teal_error("unsupported element block dimension (%d)", block->entity_dim);
+        default:
+            teal_error("unsupported element block dimension (%d)", block->entity_dim);
     }
 }
 
@@ -616,7 +617,8 @@ static Physical *get_physical(const ElementBlock *block, const Gmsh *gmsh)
     uint64_t num_physical_tags;
     int32_t *physical_tag = get_physical_tags(block, gmsh, &num_physical_tags);
     if (num_physical_tags != 1) {
-        teal_error("unsupported number of physical tags (%" PRIu64 ")", num_physical_tags);
+        teal_error("unsupported number of physical tags (%" PRIu64 ")",
+                   num_physical_tags);
     }
     for (int32_t i = 0; i < gmsh->physicals.num; i++) {
         if (gmsh->physicals.physical[i].dim == block->entity_dim &&
@@ -624,7 +626,8 @@ static Physical *get_physical(const ElementBlock *block, const Gmsh *gmsh)
             return &gmsh->physicals.physical[i];
         }
     }
-    teal_error("could not find physical name (%d, %d)", block->entity_dim, physical_tag[0]);
+    teal_error("could not find physical name (%d, %d)", block->entity_dim,
+               physical_tag[0]);
 }
 
 static Link *get_link(const ElementBlock *block, const Gmsh *gmsh)
@@ -735,7 +738,8 @@ static void create_cells(Grid *grid, const Entity *entity, const Gmsh *gmsh)
             for (int k = 0; k < len; k++) {
                 assert(node_off[num + 1] - node_off[num] < MAX_CELL_NODES);
                 assert(entity[i].block->node_tag[(j * len) + k] <= LONG_MAX);
-                node_tag[node_off[num + 1]++] = (long)entity[i].block->node_tag[(j * len) + k];
+                node_tag[node_off[num + 1]++] =
+                    (long)entity[i].block->node_tag[(j * len) + k];
             }
             num += 1;
         }
@@ -772,13 +776,15 @@ static int count_entities(Grid *grid, const Entity *entity, const Gmsh *gmsh)
                     num_boundary += 1;
                 }
                 else {
-                    teal_error("unsupported physical dimension (%d)", entity[i].physical->dim);
+                    teal_error("unsupported physical dimension (%d)",
+                               entity[i].physical->dim);
                 }
             }
         }
         else {
             if (entity[i].link->entity_dim != 2) {
-                teal_error("unsupported periodic dimension (%d)", entity[i].physical->dim);
+                teal_error("unsupported periodic dimension (%d)",
+                           entity[i].physical->dim);
             }
             num_periodic += 1;
             assert(entity[i].link->num_nodes <= INT_MAX);
@@ -814,7 +820,8 @@ static int get_periodic(const Entity *key, const Entity *entity, const Gmsh *gms
     teal_error("could not find periodic link (%d)", entity_tag);
 }
 
-static void get_affine_transformation(Matrix *rotation, Vector *translation, const Entity *entity)
+static void get_affine_transformation(Matrix *rotation, Vector *translation,
+                                      const Entity *entity)
 {
     if (entity->link->num_affine != 16) {
         teal_error("unsupported affine transformation size (%" PRIu64 ")",
@@ -840,7 +847,8 @@ static void get_affine_transformation(Matrix *rotation, Vector *translation, con
     translation->z = entity->link->affine[(2 * len) + 3];
 
     if (!is_close(matrix_determinant(*rotation), 1)) {
-        teal_error("invalid affine transformation determinant (%g)", matrix_determinant(*rotation));
+        teal_error("invalid affine transformation determinant (%g)",
+                   matrix_determinant(*rotation));
     }
 
     if (entity->block->entity_tag == entity->link->entity_tag_master) {
@@ -892,7 +900,8 @@ static void create_entities(Grid *grid, const Entity *entity, const Gmsh *gmsh)
                 assert(entity[num].block->num_elements <= INT_MAX);
                 cell_off[i + 1] += (int)entity[num].block->num_elements;
                 num += 1;
-            } while (num < num_blocks && entity[num].physical == entity[num - 1].physical);
+            } while (num < num_blocks &&
+                     entity[num].physical == entity[num - 1].physical);
         }
         else {
             assert(entity[num].block->num_elements <= INT_MAX);

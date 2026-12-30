@@ -24,7 +24,8 @@ int main(int argc, char **argv)
     mesh_modify(mesh, modify);
     mesh_generate(mesh);
 
-    EulerPrimitive farfield = {.density = 1.4, .velocity = {.x = 0.5, .y = 0.1}, .pressure = 1};
+    EulerPrimitive farfield = {
+        .density = 1.4, .velocity = {.x = 0.5, .y = 0.1}, .pressure = 1};
 
     Equations *eqns = euler_create(mesh);
     equations_set_boundary_condition(eqns, "left", "farfield", 0, &farfield);

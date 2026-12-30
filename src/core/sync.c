@@ -119,20 +119,22 @@ void sync_rotate(void *buf, int *num, int cap, MPI_Datatype type, int len)
     assert(buf && num && cap > 0 && len > 0);
     int next = (sync.rank + 1) % sync.size;
     int prev = (sync.rank - 1 + sync.size) % sync.size;
-    MPI_Sendrecv_replace(num, 1, MPI_INT, next, 0, prev, 0, sync.comm, MPI_STATUS_IGNORE);
-    MPI_Sendrecv_replace(buf, cap * len, type, next, 1, prev, 1, sync.comm, MPI_STATUS_IGNORE);
+    MPI_Sendrecv_replace(num, 1, MPI_INT, next, 0, prev, 0, sync.comm,
+                         MPI_STATUS_IGNORE);
+    MPI_Sendrecv_replace(buf, cap * len, type, next, 1, prev, 1, sync.comm,
+                         MPI_STATUS_IGNORE);
 }
 
-void sync_exchange(const void *send, void *recv, int num_send, int num_recv, int dst, int src,
-                   MPI_Datatype type, int len)
+void sync_exchange(const void *send, void *recv, int num_send, int num_recv, int dst,
+                   int src, MPI_Datatype type, int len)
 {
     assert(send && recv && num_send > 0 && num_recv > 0 && len > 0);
-    MPI_Sendrecv(send, num_send * len, type, dst, 0, recv, num_recv * len, type, src, 0, sync.comm,
-                 MPI_STATUS_IGNORE);
+    MPI_Sendrecv(send, num_send * len, type, dst, 0, recv, num_recv * len, type, src, 0,
+                 sync.comm, MPI_STATUS_IGNORE);
 }
 
-void sync_collect(const void *send_, void *recv_, const long *global, int num_send_, int num_recv_,
-                  MPI_Datatype type, int len)
+void sync_collect(const void *send_, void *recv_, const long *global, int num_send_,
+                  int num_recv_, MPI_Datatype type, int len)
 {
     assert((send_ || num_send_ == 0) && num_send_ >= 0);
     assert(((recv_ && global) || num_recv_ == 0) && num_recv_ >= 0);
@@ -146,7 +148,8 @@ void sync_collect(const void *send_, void *recv_, const long *global, int num_se
 
     int *rank = teal_calloc(num_recv_, sizeof(*rank));
     for (int i = 0; i < num_recv_; i++) {
-        rank[i] = digitize(&global[i], offset, sync.size, sizeof(*offset), compare_long);
+        rank[i] =
+            digitize(&global[i], offset, sync.size, sizeof(*offset), compare_long);
         assert(0 <= rank[i] && rank[i] < sync.size);
     }
 
@@ -183,8 +186,8 @@ void sync_collect(const void *send_, void *recv_, const long *global, int num_se
 
     int tot_send = off_send[sync.size];
     int *idx_send = teal_calloc(tot_send, sizeof(*idx_send));
-    MPI_Alltoallv(idx_recv, num_recv, off_recv, MPI_INT, idx_send, num_send, off_send, MPI_INT,
-                  sync.comm);
+    MPI_Alltoallv(idx_recv, num_recv, off_recv, MPI_INT, idx_send, num_send, off_send,
+                  MPI_INT, sync.comm);
 
     if (len > 1) {
         MPI_Type_contiguous(len, type, &type);
@@ -202,7 +205,8 @@ void sync_collect(const void *send_, void *recv_, const long *global, int num_se
     }
 
     char (*recv)[size] = teal_calloc(num_recv_, size);
-    MPI_Alltoallv(send, num_send, off_send, type, recv, num_recv, off_recv, type, sync.comm);
+    MPI_Alltoallv(send, num_send, off_send, type, recv, num_recv, off_recv, type,
+                  sync.comm);
 
     if (len > 1) {
         MPI_Type_free(&type);
@@ -229,8 +233,8 @@ void sync_collect(const void *send_, void *recv_, const long *global, int num_se
     teal_free(recv);
 }
 
-void sync_irecv(MPI_Request *request, void *buf, int num, int rank, int tag, MPI_Datatype type,
-                int len)
+void sync_irecv(MPI_Request *request, void *buf, int num, int rank, int tag,
+                MPI_Datatype type, int len)
 {
     assert(buf && num > 0 && len > 0);
     MPI_Irecv(buf, num * len, type, rank, tag, sync.comm, request);

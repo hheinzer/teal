@@ -27,10 +27,12 @@ def read_solution(fname):
     gamma = mesh.field_data["heat capacity ratio"][0]
 
     def energy(density, velocity, pressure):
-        return pressure / (gamma - 1) + 0.5 * density * np.sum(velocity ** 2, axis=1)
+        return pressure / (gamma - 1) + 0.5 * density * np.sum(velocity**2, axis=1)
 
     mesh["energy"] = energy(mesh["density"], mesh["velocity"], mesh["pressure"])
-    mesh["energy-ref"] = energy(mesh["density-ref"], mesh["velocity-ref"], mesh["pressure-ref"])
+    mesh["energy-ref"] = energy(
+        mesh["density-ref"], mesh["velocity-ref"], mesh["pressure-ref"]
+    )
 
     mesh = mesh.sample_over_line((0, 0.5, 0.5), (1, 0.5, 0.5), resolution=1000)
     idx = mesh["Distance"].argsort()

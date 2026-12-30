@@ -12,11 +12,13 @@ static void link_mesh_data(const char *name, hid_t loc)
 {
     String lname;
     char *slash = strrchr(name, '/');
-    sprintf(lname, "%s_%05d_mesh.hdf", slash ? (slash + 1) : name, teal_restart_index());
+    sprintf(lname, "%s_%05d_mesh.hdf", slash ? (slash + 1) : name,
+            teal_restart_index());
 
     h5io_link_create(lname, "/VTKHDF/NumberOfPoints", "NumberOfPoints", loc);
     h5io_link_create(lname, "/VTKHDF/NumberOfCells", "NumberOfCells", loc);
-    h5io_link_create(lname, "/VTKHDF/NumberOfConnectivityIds", "NumberOfConnectivityIds", loc);
+    h5io_link_create(lname, "/VTKHDF/NumberOfConnectivityIds",
+                     "NumberOfConnectivityIds", loc);
 
     h5io_link_create(lname, "/VTKHDF/Points", "Points", loc);
     h5io_link_create(lname, "/VTKHDF/Offsets", "Offsets", loc);
@@ -48,7 +50,8 @@ static void write_field_data(const Equations *eqns, double time, hid_t loc)
     h5io_group_close(group);
 }
 
-static void write_variables(const EquationsVariables *variables, int num_cells, hid_t loc)
+static void write_variables(const EquationsVariables *variables, int num_cells,
+                            hid_t loc)
 {
     if (variables->num == 0) {
         return;
@@ -76,7 +79,8 @@ static void write_variables(const EquationsVariables *variables, int num_cells, 
         for (int j = 0; j < num_cells; j++) {
             memcpy(buf[j], &data[j][off], sizeof(*buf));
         }
-        h5io_dataset_write(name[i], buf, num_cells, dimension[i], H5T_NATIVE_DOUBLE, loc);
+        h5io_dataset_write(name[i], buf, num_cells, dimension[i], H5T_NATIVE_DOUBLE,
+                           loc);
         off += dimension[i];
     }
     assert(off == stride);
@@ -99,7 +103,8 @@ static void compute_reference(const Equations *eqns, double time, int num_cells)
     }
 }
 
-static void write_cell_data(const Equations *eqns, double time, int num_cells, hid_t loc)
+static void write_cell_data(const Equations *eqns, double time, int num_cells,
+                            hid_t loc)
 {
     hid_t group = h5io_group_open("CellData", loc);
 

@@ -13,7 +13,8 @@ static double guess_pressure(EulerPrimitive left, EulerPrimitive right, double l
 {
     double cup = (left.density + right.density) * (left_c + right_c) / 4;
     double diff = left.velocity.x - right.velocity.x;
-    double pvrs = fmax((left.pressure + right.pressure) + (diff * cup), state_floor) / 2;
+    double pvrs =
+        fmax((left.pressure + right.pressure) + (diff * cup), state_floor) / 2;
     double pmin = fmin(left.pressure, right.pressure);
     double pmax = fmax(left.pressure, right.pressure);
     double qmax = pmax / pmin;
@@ -24,19 +25,22 @@ static double guess_pressure(EulerPrimitive left, EulerPrimitive right, double l
 
     if (pvrs < pmin) {  // two-rarefaction estimate (both sides rarefy)
         double ratio = pow(left.pressure / right.pressure, gam[1]);
-        double guess = ((ratio * left.velocity.x / left_c) + (right.velocity.x / right_c) +
-                        (gam[4] * (ratio - 1))) /
+        double guess = ((ratio * left.velocity.x / left_c) +
+                        (right.velocity.x / right_c) + (gam[4] * (ratio - 1))) /
                        ((ratio / left_c) + (1 / right_c));
         double theta_l = 1 + (gam[7] * (left.velocity.x - guess) / left_c);
         double theta_r = 1 + (gam[7] * (guess - right.velocity.x) / right_c);
-        return ((left.pressure * pow(theta_l, gam[3])) + (right.pressure * pow(theta_r, gam[3]))) /
+        return ((left.pressure * pow(theta_l, gam[3])) +
+                (right.pressure * pow(theta_r, gam[3]))) /
                2;
     }
 
     // two-shock estimate (both sides shock)
     double scale_l = sqrt((gam[5] / left.density) / ((gam[6] * left.pressure) + pvrs));
-    double scale_r = sqrt((gam[5] / right.density) / ((gam[6] * right.pressure) + pvrs));
-    return ((scale_l * left.pressure) + (scale_r * right.pressure) + diff) / (scale_l + scale_r);
+    double scale_r =
+        sqrt((gam[5] / right.density) / ((gam[6] * right.pressure) + pvrs));
+    return ((scale_l * left.pressure) + (scale_r * right.pressure) + diff) /
+           (scale_l + scale_r);
 }
 
 static void prefun(double *state_f, double *state_df, double pold, EulerPrimitive state,
@@ -56,8 +60,9 @@ static void prefun(double *state_f, double *state_df, double pold, EulerPrimitiv
     }
 }
 
-static void solve(double *star_u, double *star_p, EulerPrimitive left, EulerPrimitive right,
-                  double left_c, double right_c, const double *gam)
+static void solve(double *star_u, double *star_p, EulerPrimitive left,
+                  EulerPrimitive right, double left_c, double right_c,
+                  const double *gam)
 {
     double diff = right.velocity.x - left.velocity.x;
     double pold = guess_pressure(left, right, left_c, right_c, gam);
@@ -82,8 +87,8 @@ static void solve(double *star_u, double *star_p, EulerPrimitive left, EulerPrim
 }
 
 static EulerPrimitive sample(EulerPrimitive left, EulerPrimitive right, double left_c,
-                             double right_c, double star_u, double star_p, const double *gam,
-                             double loc)
+                             double right_c, double star_u, double star_p,
+                             const double *gam, double loc)
 {
     if (loc <= star_u) {
         if (star_p <= left.pressure) {  // left rarefaction
@@ -125,7 +130,8 @@ static EulerPrimitive sample(EulerPrimitive left, EulerPrimitive right, double l
 
     if (star_p > right.pressure) {  // right shock
         double ratio = star_p / right.pressure;
-        double loc_shock = right.velocity.x + (right_c * sqrt((gam[2] * ratio) + gam[1]));
+        double loc_shock =
+            right.velocity.x + (right_c * sqrt((gam[2] * ratio) + gam[1]));
         if (loc >= loc_shock) {
             return right;
         }
@@ -160,7 +166,8 @@ static EulerPrimitive sample(EulerPrimitive left, EulerPrimitive right, double l
     };
 }
 
-EulerPrimitive euler_riemann(EulerPrimitive left, EulerPrimitive right, double gamma, double loc)
+EulerPrimitive euler_riemann(EulerPrimitive left, EulerPrimitive right, double gamma,
+                             double loc)
 {
     double gam[9] = {
         gamma,
@@ -184,7 +191,8 @@ EulerPrimitive euler_riemann(EulerPrimitive left, EulerPrimitive right, double g
     double star_p;
     solve(&star_u, &star_p, left, right, left_c, right_c, gam);
 
-    EulerPrimitive solution = sample(left, right, left_c, right_c, star_u, star_p, gam, loc);
+    EulerPrimitive solution =
+        sample(left, right, left_c, right_c, star_u, star_p, gam, loc);
     if (loc <= star_u) {
         solution.velocity.y = left.velocity.y;
         solution.velocity.z = left.velocity.z;

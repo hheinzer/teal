@@ -30,7 +30,8 @@ int is_close(double lhs, double rhs)
 {
     static const double abs_tol = 1e-8;
     static const double rel_tol = 1e-5;
-    return islessequal(fabs(lhs - rhs), fmax(abs_tol, rel_tol * fmax(fabs(lhs), fabs(rhs))));
+    return islessequal(fabs(lhs - rhs),
+                       fmax(abs_tol, rel_tol * fmax(fabs(lhs), fabs(rhs))));
 }
 
 void *copy(void *dst, const void *src, int num, size_t size)

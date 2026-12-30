@@ -5,8 +5,8 @@
 #include "floor.h"
 #include "teal.h"
 
-static void symmetry(void *outer_, const void *inner_, const double *property, Matrix basis,
-                     const void *context)
+static void symmetry(void *outer_, const void *inner_, const double *property,
+                     Matrix basis, const void *context)
 {
     (void)property;
     (void)context;
@@ -20,8 +20,8 @@ static void symmetry(void *outer_, const void *inner_, const double *property, M
     outer->pressure = inner->pressure;
 }
 
-static void supersonic_inflow(void *outer_, const void *inner, const double *property, Matrix basis,
-                              const void *context_)
+static void supersonic_inflow(void *outer_, const void *inner, const double *property,
+                              Matrix basis, const void *context_)
 {
     (void)inner;
     (void)property;
@@ -44,8 +44,8 @@ static void supersonic_outflow(void *outer_, const void *inner_, const double *p
     *outer = *inner;
 }
 
-static void subsonic_inflow(void *outer_, const void *inner_, const double *property, Matrix basis,
-                            const void *context_)
+static void subsonic_inflow(void *outer_, const void *inner_, const double *property,
+                            Matrix basis, const void *context_)
 {
     EulerPrimitive *outer = outer_;
     const EulerPrimitive *inner = inner_;
@@ -55,18 +55,20 @@ static void subsonic_inflow(void *outer_, const void *inner_, const double *prop
     double density = inner->density;
     double speed_of_sound2 = gamma * inner->pressure / inner->density;
     double speed_of_sound = sqrt(speed_of_sound2);
-    double velocity = vector_dot(vector_sub(context->velocity, inner->velocity), basis.x);
+    double velocity =
+        vector_dot(vector_sub(context->velocity, inner->velocity), basis.x);
 
     double factor1 = density * speed_of_sound;
     outer->pressure = (context->pressure + inner->pressure - (factor1 * velocity)) / 2;
-    outer->density = context->density + ((outer->pressure - context->pressure) / speed_of_sound2);
+    outer->density =
+        context->density + ((outer->pressure - context->pressure) / speed_of_sound2);
 
     double factor2 = (context->pressure - outer->pressure) / factor1;
     outer->velocity = vector_sub(context->velocity, vector_mul(factor2, basis.x));
 }
 
-static void subsonic_outflow(void *outer_, const void *inner_, const double *property, Matrix basis,
-                             const void *context_)
+static void subsonic_outflow(void *outer_, const void *inner_, const double *property,
+                             Matrix basis, const void *context_)
 {
     EulerPrimitive *outer = outer_;
     const EulerPrimitive *inner = inner_;
@@ -78,14 +80,15 @@ static void subsonic_outflow(void *outer_, const void *inner_, const double *pro
     double speed_of_sound = sqrt(speed_of_sound2);
 
     outer->pressure = context->pressure;
-    outer->density = inner->density + ((outer->pressure - inner->pressure) / speed_of_sound2);
+    outer->density =
+        inner->density + ((outer->pressure - inner->pressure) / speed_of_sound2);
 
     double factor = (inner->pressure - outer->pressure) / (density * speed_of_sound);
     outer->velocity = vector_sub(inner->velocity, vector_mul(factor, basis.x));
 }
 
-static void pressure_outflow(void *outer_, const void *inner_, const double *property, Matrix basis,
-                             const void *context_)
+static void pressure_outflow(void *outer_, const void *inner_, const double *property,
+                             Matrix basis, const void *context_)
 {
     EulerPrimitive *outer = outer_;
     const EulerPrimitive *inner = inner_;
@@ -94,7 +97,8 @@ static void pressure_outflow(void *outer_, const void *inner_, const double *pro
 
     double speed_of_sound = sqrt(gamma * inner->pressure / inner->density);
     double velocity = vector_dot(inner->velocity, basis.x);
-    double pressure = (velocity / speed_of_sound < 1) ? context->pressure : inner->pressure;
+    double pressure =
+        (velocity / speed_of_sound < 1) ? context->pressure : inner->pressure;
 
     outer->density = inner->density * pressure / inner->pressure;
     outer->velocity = inner->velocity;
@@ -109,7 +113,8 @@ typedef struct {
     double energy;
 } Euler;
 
-static Euler global_to_local(const EulerPrimitive *global, const double *property, Matrix basis)
+static Euler global_to_local(const EulerPrimitive *global, const double *property,
+                             Matrix basis)
 {
     Euler local;
     local.density = global->density;
@@ -132,8 +137,8 @@ static void local_to_global(EulerPrimitive *global, Euler local, const double *p
     global->pressure = (local.pressure < state_floor) ? state_floor : local.pressure;
 }
 
-static void farfield(void *outer_, const void *inner_, const double *property, Matrix basis,
-                     const void *context_)
+static void farfield(void *outer_, const void *inner_, const double *property,
+                     Matrix basis, const void *context_)
 {
     Euler outer = global_to_local(context_, property, basis);
     Euler inner = global_to_local(inner_, property, basis);
@@ -147,7 +152,8 @@ static void farfield(void *outer_, const void *inner_, const double *property, M
 
     double eigenvector_inv[5][5] = {
         {
-            enthalpy_i + (speed_of_sound_i / gamma_m1 * (inner.velocity.x - speed_of_sound_i)),
+            enthalpy_i +
+                (speed_of_sound_i / gamma_m1 * (inner.velocity.x - speed_of_sound_i)),
             -(inner.velocity.x + (speed_of_sound_i / gamma_m1)),
             -inner.velocity.y,
             -inner.velocity.z,
@@ -175,7 +181,8 @@ static void farfield(void *outer_, const void *inner_, const double *property, M
             0,
         },
         {
-            enthalpy_i - (speed_of_sound_i / gamma_m1 * (inner.velocity.x + speed_of_sound_i)),
+            enthalpy_i -
+                (speed_of_sound_i / gamma_m1 * (inner.velocity.x + speed_of_sound_i)),
             -inner.velocity.x + (speed_of_sound_i / gamma_m1),
             -inner.velocity.y,
             -inner.velocity.z,
@@ -185,10 +192,12 @@ static void farfield(void *outer_, const void *inner_, const double *property, M
 
     double factor = gamma_m1 / (2 * speed_of_sound2_i);
     double conserved_i[5] = {
-        inner.density, inner.momentum.x, inner.momentum.y, inner.momentum.z, inner.energy,
+        inner.density,    inner.momentum.x, inner.momentum.y,
+        inner.momentum.z, inner.energy,
     };
     double conserved_g[5] = {
-        outer.density, outer.momentum.x, outer.momentum.y, outer.momentum.z, outer.energy,
+        outer.density,    outer.momentum.x, outer.momentum.y,
+        outer.momentum.z, outer.energy,
     };
     double characteristic_i[5];
     double characteristic_g[5];

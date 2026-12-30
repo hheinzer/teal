@@ -73,7 +73,8 @@ typedef struct {
 } Mesh;
 
 // Create a distributed Cartesian mesh with optional per-axis periodicity.
-Mesh *mesh_create(Vector min_coord, Vector max_coord, Triple num_cells, Triple periodic);
+Mesh *mesh_create(Vector min_coord, Vector max_coord, Triple num_cells,
+                  Triple periodic);
 
 // Read and partition a mesh from disk.
 Mesh *mesh_read(const char *fname);

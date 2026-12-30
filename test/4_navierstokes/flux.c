@@ -13,8 +13,8 @@ static void modify(Vector *coord)
     coord->y += 0.2 * (1 - coord->y) * sin(M_PI * coord->x);
 }
 
-static void initial(void *primitive_, const double *property, Vector center, double time,
-                    const void *context)
+static void initial(void *primitive_, const double *property, Vector center,
+                    double time, const void *context)
 {
     NavierStokesPrimitive *primitive = primitive_;
     primitive->density = 1 + (0.2 * sin(3 * center.x) * cos(2 * center.y));
@@ -61,12 +61,13 @@ static double test_flux(int space_order)
         }
     }
 
-    for (int i = eqns->mesh->entities.num_inner; i < eqns->mesh->entities.off_boundary; i++) {
+    for (int i = eqns->mesh->entities.num_inner; i < eqns->mesh->entities.off_boundary;
+         i++) {
         int num_faces = face_off[i + 1] - face_off[i];
         double (*convective)[stride] = teal_calloc(num_faces, sizeof(*convective));
         double (*viscous)[stride] = teal_calloc(num_faces, sizeof(*viscous));
-        equations_flux(eqns, eqns->mesh->entities.name[i], eqns->primitive.data, convective,
-                       viscous, 0);
+        equations_flux(eqns, eqns->mesh->entities.name[i], eqns->primitive.data,
+                       convective, viscous, 0);
         for (int j = face_off[i], k = 0; j < face_off[i + 1]; j++, k++) {
             for (int l = 0; l < stride; l++) {
                 sum[l] += area[j] * (convective[k][l] - viscous[k][l]);

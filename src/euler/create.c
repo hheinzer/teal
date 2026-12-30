@@ -29,8 +29,9 @@ void euler_primitive(void *primitive_, const void *conserved_, const double *pro
     primitive->density = (density < state_floor) ? state_floor : density;
     primitive->velocity = vector_div(conserved->momentum, primitive->density);
 
-    double pressure = (gamma - 1) * (conserved->energy -
-                                     (vector_dot(conserved->momentum, primitive->velocity) / 2));
+    double pressure =
+        (gamma - 1) * (conserved->energy -
+                       (vector_dot(conserved->momentum, primitive->velocity) / 2));
     primitive->pressure = (pressure < state_floor) ? state_floor : pressure;
 }
 
@@ -50,8 +51,8 @@ Equations *euler_create(const Mesh *mesh)
 {
     assert(mesh);
 
-    Equations *eqns =
-        equations_create(mesh, "euler", euler_timestep, euler_convective, 0, euler_boundary);
+    Equations *eqns = equations_create(mesh, "euler", euler_timestep, euler_convective,
+                                       0, euler_boundary);
 
     const char *primitive[] = {"density", "velocity", "pressure"};
     equations_create_primitive(eqns, primitive, (int[]){1, 3, 1}, euler_primitive, 3);

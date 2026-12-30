@@ -20,7 +20,8 @@ double *venkatakrishnan_parameter(const Equations *eqns, double coefficient)
     return eps2;
 }
 
-static void barth_jespersen(const Equations *eqns, const void *primitive_, void *gradient_)
+static void barth_jespersen(const Equations *eqns, const void *primitive_,
+                            void *gradient_)
 {
     int num_inner = eqns->mesh->cells.num_inner;
     int *cell_off = eqns->mesh->cells.cell.off;
@@ -64,7 +65,8 @@ static void barth_jespersen(const Equations *eqns, const void *primitive_, void 
     }
 }
 
-static void venkatakrishnan(const Equations *eqns, const void *primitive_, void *gradient_)
+static void venkatakrishnan(const Equations *eqns, const void *primitive_,
+                            void *gradient_)
 {
     int num_inner = eqns->mesh->cells.num_inner;
     int *cell_off = eqns->mesh->cells.cell.off;
@@ -101,8 +103,10 @@ static void venkatakrishnan(const Equations *eqns, const void *primitive_, void 
                     continue;
                 }
                 double delta1 = ((delta2 > 0) ? max[k] : min[k]) - primitive[i][k];
-                double top = ((sq(delta1) + eps2[i]) * delta2) + (2 * sq(delta2) * delta1);
-                double bot = sq(delta1) + (2 * sq(delta2)) + (delta1 * delta2) + eps2[i];
+                double top =
+                    ((sq(delta1) + eps2[i]) * delta2) + (2 * sq(delta2) * delta1);
+                double bot =
+                    sq(delta1) + (2 * sq(delta2)) + (delta1 * delta2) + eps2[i];
                 psi[k] = fmin(psi[k], top / bot / delta2);
             }
         }

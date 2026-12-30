@@ -64,8 +64,9 @@ static int compute_dims(int *dims, Triple num_cells)
             }
         }
         if (best_axis == -1) {
-            teal_error("distributing %ld x %ld x %ld cells over %d ranks is not supported",
-                       count[0], count[1], count[2], sync.size);
+            teal_error(
+                "distributing %ld x %ld x %ld cells over %d ranks is not supported",
+                count[0], count[1], count[2], sync.size);
         }
 
         dims[best_axis] *= factor;
@@ -83,7 +84,8 @@ static void split_bounds(double *min_coord, double *max_coord, int *num_cells, i
         double width = (*max_coord - *min_coord) / *num_cells;
         int base = *num_cells / dims[dim];
         int extra = *num_cells % dims[dim];
-        int offset = (coords[dim] * base) + ((coords[dim] < extra) ? coords[dim] : extra);
+        int offset =
+            (coords[dim] * base) + ((coords[dim] < extra) ? coords[dim] : extra);
         *num_cells = base + (coords[dim] < extra);
         *min_coord = *min_coord + (offset * width);
         *max_coord = *min_coord + (*num_cells * width);
@@ -96,8 +98,8 @@ static void split_bounds(double *min_coord, double *max_coord, int *num_cells, i
     }
 }
 
-static long *compute_globals(Mesh *mesh, Triple num_cells, const int *dims, const int *coords,
-                             const int *neighbor)
+static long *compute_globals(Mesh *mesh, Triple num_cells, const int *dims,
+                             const int *coords, const int *neighbor)
 {
     long *global = teal_calloc(mesh->nodes.num, sizeof(*global));
 
@@ -109,7 +111,8 @@ static long *compute_globals(Mesh *mesh, Triple num_cells, const int *dims, cons
     for (int k = 0; k < num_cells.z + 1; k++) {
         for (int j = 0; j < num_cells.y + 1; j++) {
             for (int i = 0; i < num_cells.x + 1; i++) {
-                if (!(i == 0 && coords[0]) && !(j == 0 && coords[1]) && !(k == 0 && coords[2])) {
+                if (!(i == 0 && coords[0]) && !(j == 0 && coords[1]) &&
+                    !(k == 0 && coords[2])) {
                     global[num] = prefix + num_inner++;
                 }
                 if (i == 0 && coords[0]) {
@@ -143,8 +146,9 @@ static long *compute_globals(Mesh *mesh, Triple num_cells, const int *dims, cons
     return global;
 }
 
-static void create_nodes(Mesh *mesh, Vector min_coord, Vector max_coord, Triple num_cells,
-                         const int *dims, const int *coords, const int *neighbor)
+static void create_nodes(Mesh *mesh, Vector min_coord, Vector max_coord,
+                         Triple num_cells, const int *dims, const int *coords,
+                         const int *neighbor)
 {
     int num_nodes = (num_cells.x + 1) * (num_cells.y + 1) * (num_cells.z + 1);
     Vector *coord = teal_calloc(num_nodes, sizeof(*coord));
@@ -159,7 +163,8 @@ static void create_nodes(Mesh *mesh, Vector min_coord, Vector max_coord, Triple 
     for (int k = 0; k < num_cells.z + 1; k++) {
         for (int j = 0; j < num_cells.y + 1; j++) {
             for (int i = 0; i < num_cells.x + 1; i++) {
-                if (!(i == 0 && coords[0]) && !(j == 0 && coords[1]) && !(k == 0 && coords[2])) {
+                if (!(i == 0 && coords[0]) && !(j == 0 && coords[1]) &&
+                    !(k == 0 && coords[2])) {
                     num_inner += 1;
                 }
                 coord[num].x = min_coord.x + (i * del_coord.x);
@@ -195,8 +200,8 @@ static int is_outer_side(const int *dims, const int *coords, int idx)
     return coords[idx / 2] == dims[idx / 2] - 1;
 }
 
-static void create_cells(Mesh *mesh, Triple num_cells, const int *dims, const int *coords,
-                         const int *neighbor, int ndims)
+static void create_cells(Mesh *mesh, Triple num_cells, const int *dims,
+                         const int *coords, const int *neighbor, int ndims)
 {
     int num_inner = num_cells.x * num_cells.y * num_cells.z;
     int num_boundary = 0;
@@ -226,14 +231,22 @@ static void create_cells(Mesh *mesh, Triple num_cells, const int *dims, const in
         for (int j = 0; j < num_cells.y; j++) {
             for (int i = 0; i < num_cells.x; i++) {
                 node_off[num + 1] = node_off[num];
-                node_idx[node_off[num + 1]++] = (i + 0) + (nnx * ((j + 0) + (nny * (k + 0))));
-                node_idx[node_off[num + 1]++] = (i + 1) + (nnx * ((j + 0) + (nny * (k + 0))));
-                node_idx[node_off[num + 1]++] = (i + 1) + (nnx * ((j + 1) + (nny * (k + 0))));
-                node_idx[node_off[num + 1]++] = (i + 0) + (nnx * ((j + 1) + (nny * (k + 0))));
-                node_idx[node_off[num + 1]++] = (i + 0) + (nnx * ((j + 0) + (nny * (k + 1))));
-                node_idx[node_off[num + 1]++] = (i + 1) + (nnx * ((j + 0) + (nny * (k + 1))));
-                node_idx[node_off[num + 1]++] = (i + 1) + (nnx * ((j + 1) + (nny * (k + 1))));
-                node_idx[node_off[num + 1]++] = (i + 0) + (nnx * ((j + 1) + (nny * (k + 1))));
+                node_idx[node_off[num + 1]++] =
+                    (i + 0) + (nnx * ((j + 0) + (nny * (k + 0))));
+                node_idx[node_off[num + 1]++] =
+                    (i + 1) + (nnx * ((j + 0) + (nny * (k + 0))));
+                node_idx[node_off[num + 1]++] =
+                    (i + 1) + (nnx * ((j + 1) + (nny * (k + 0))));
+                node_idx[node_off[num + 1]++] =
+                    (i + 0) + (nnx * ((j + 1) + (nny * (k + 0))));
+                node_idx[node_off[num + 1]++] =
+                    (i + 0) + (nnx * ((j + 0) + (nny * (k + 1))));
+                node_idx[node_off[num + 1]++] =
+                    (i + 1) + (nnx * ((j + 0) + (nny * (k + 1))));
+                node_idx[node_off[num + 1]++] =
+                    (i + 1) + (nnx * ((j + 1) + (nny * (k + 1))));
+                node_idx[node_off[num + 1]++] =
+                    (i + 0) + (nnx * ((j + 1) + (nny * (k + 1))));
                 num += 1;
             }
         }
@@ -243,10 +256,14 @@ static void create_cells(Mesh *mesh, Triple num_cells, const int *dims, const in
             for (int j = 0; j < num_cells.y; j++) {
                 for (int k = 0; k < num_cells.z; k++) {
                     node_off[num + 1] = node_off[num];
-                    node_idx[node_off[num + 1]++] = (i + 0) + (nnx * ((j + 0) + (nny * (k + 0))));
-                    node_idx[node_off[num + 1]++] = (i + 0) + (nnx * ((j + 1) + (nny * (k + 0))));
-                    node_idx[node_off[num + 1]++] = (i + 0) + (nnx * ((j + 1) + (nny * (k + 1))));
-                    node_idx[node_off[num + 1]++] = (i + 0) + (nnx * ((j + 0) + (nny * (k + 1))));
+                    node_idx[node_off[num + 1]++] =
+                        (i + 0) + (nnx * ((j + 0) + (nny * (k + 0))));
+                    node_idx[node_off[num + 1]++] =
+                        (i + 0) + (nnx * ((j + 1) + (nny * (k + 0))));
+                    node_idx[node_off[num + 1]++] =
+                        (i + 0) + (nnx * ((j + 1) + (nny * (k + 1))));
+                    node_idx[node_off[num + 1]++] =
+                        (i + 0) + (nnx * ((j + 0) + (nny * (k + 1))));
                     num += 1;
                 }
             }
@@ -257,10 +274,14 @@ static void create_cells(Mesh *mesh, Triple num_cells, const int *dims, const in
             for (int k = 0; k < num_cells.z; k++) {
                 for (int i = 0; i < num_cells.x; i++) {
                     node_off[num + 1] = node_off[num];
-                    node_idx[node_off[num + 1]++] = (i + 0) + (nnx * ((j + 0) + (nny * (k + 0))));
-                    node_idx[node_off[num + 1]++] = (i + 1) + (nnx * ((j + 0) + (nny * (k + 0))));
-                    node_idx[node_off[num + 1]++] = (i + 1) + (nnx * ((j + 0) + (nny * (k + 1))));
-                    node_idx[node_off[num + 1]++] = (i + 0) + (nnx * ((j + 0) + (nny * (k + 1))));
+                    node_idx[node_off[num + 1]++] =
+                        (i + 0) + (nnx * ((j + 0) + (nny * (k + 0))));
+                    node_idx[node_off[num + 1]++] =
+                        (i + 1) + (nnx * ((j + 0) + (nny * (k + 0))));
+                    node_idx[node_off[num + 1]++] =
+                        (i + 1) + (nnx * ((j + 0) + (nny * (k + 1))));
+                    node_idx[node_off[num + 1]++] =
+                        (i + 0) + (nnx * ((j + 0) + (nny * (k + 1))));
                     num += 1;
                 }
             }
@@ -271,10 +292,14 @@ static void create_cells(Mesh *mesh, Triple num_cells, const int *dims, const in
             for (int i = 0; i < num_cells.x; i++) {
                 for (int j = 0; j < num_cells.y; j++) {
                     node_off[num + 1] = node_off[num];
-                    node_idx[node_off[num + 1]++] = (i + 0) + (nnx * ((j + 0) + (nny * (k + 0))));
-                    node_idx[node_off[num + 1]++] = (i + 1) + (nnx * ((j + 0) + (nny * (k + 0))));
-                    node_idx[node_off[num + 1]++] = (i + 1) + (nnx * ((j + 1) + (nny * (k + 0))));
-                    node_idx[node_off[num + 1]++] = (i + 0) + (nnx * ((j + 1) + (nny * (k + 0))));
+                    node_idx[node_off[num + 1]++] =
+                        (i + 0) + (nnx * ((j + 0) + (nny * (k + 0))));
+                    node_idx[node_off[num + 1]++] =
+                        (i + 1) + (nnx * ((j + 0) + (nny * (k + 0))));
+                    node_idx[node_off[num + 1]++] =
+                        (i + 1) + (nnx * ((j + 1) + (nny * (k + 0))));
+                    node_idx[node_off[num + 1]++] =
+                        (i + 0) + (nnx * ((j + 1) + (nny * (k + 0))));
                     num += 1;
                 }
             }
@@ -286,7 +311,8 @@ static void create_cells(Mesh *mesh, Triple num_cells, const int *dims, const in
     mesh->cells.off_boundary = num_inner + num_boundary;
     mesh->cells.off_periodic = num_inner + num_boundary + num_periodic;
     mesh->cells.node.off = node_off;
-    mesh->cells.node.idx = teal_realloc(node_idx, node_off[mesh->cells.num], sizeof(*node_idx));
+    mesh->cells.node.idx =
+        teal_realloc(node_idx, node_off[mesh->cells.num], sizeof(*node_idx));
 }
 
 static Vector compute_translation(Vector del_coord, int idx)
@@ -300,8 +326,9 @@ static Vector compute_translation(Vector del_coord, int idx)
     }
 }
 
-static void create_entities(Mesh *mesh, Triple num_cells, Vector del_coord, const int *dims,
-                            const int *periods, const int *coords, const int *neighbor, int ndims)
+static void create_entities(Mesh *mesh, Triple num_cells, Vector del_coord,
+                            const int *dims, const int *periods, const int *coords,
+                            const int *neighbor, int ndims)
 {
     int num_inner = 1;
     int num_entities = num_inner + (2 * ndims);
@@ -311,7 +338,8 @@ static void create_entities(Mesh *mesh, Triple num_cells, Vector del_coord, cons
     Matrix *rotation = teal_calloc(num_entities, sizeof(*rotation));
     Vector *translation = teal_calloc(num_entities, sizeof(*translation));
 
-    const char *entity[] = {"domain", "left", "right", "bottom", "top", "back", "front"};
+    const char *entity[] = {"domain", "left", "right", "bottom",
+                            "top",    "back", "front"};
     strcpy(name[0], entity[0]);
     cell_off[1] = mesh->cells.num_inner;
 
@@ -351,7 +379,8 @@ static void create_entities(Mesh *mesh, Triple num_cells, Vector del_coord, cons
     mesh->entities.translation = translation;
 }
 
-static void append_side_send_idx(int *send_idx, int *send_off, Triple num_cells, int idx)
+static void append_side_send_idx(int *send_idx, int *send_off, Triple num_cells,
+                                 int idx)
 {
     switch (idx / 2) {
         case 0: {
@@ -359,7 +388,8 @@ static void append_side_send_idx(int *send_idx, int *send_off, Triple num_cells,
                 (idx % 2 == 0) ? 0 : (num_cells.x - 1);
             for (int j = 0; j < num_cells.y; j++) {
                 for (int k = 0; k < num_cells.z; k++) {
-                    send_idx[(*send_off)++] = i + (num_cells.x * (j + (num_cells.y * k)));
+                    send_idx[(*send_off)++] =
+                        i + (num_cells.x * (j + (num_cells.y * k)));
                 }
             }
             return;
@@ -369,7 +399,8 @@ static void append_side_send_idx(int *send_idx, int *send_off, Triple num_cells,
                 (idx % 2 == 0) ? 0 : (num_cells.y - 1);
             for (int k = 0; k < num_cells.z; k++) {
                 for (int i = 0; i < num_cells.x; i++) {
-                    send_idx[(*send_off)++] = i + (num_cells.x * (j + (num_cells.y * k)));
+                    send_idx[(*send_off)++] =
+                        i + (num_cells.x * (j + (num_cells.y * k)));
                 }
             }
             return;
@@ -379,7 +410,8 @@ static void append_side_send_idx(int *send_idx, int *send_off, Triple num_cells,
                 (idx % 2 == 0) ? 0 : (num_cells.z - 1);
             for (int i = 0; i < num_cells.x; i++) {
                 for (int j = 0; j < num_cells.y; j++) {
-                    send_idx[(*send_off)++] = i + (num_cells.x * (j + (num_cells.y * k)));
+                    send_idx[(*send_off)++] =
+                        i + (num_cells.x * (j + (num_cells.y * k)));
                 }
             }
             return;
@@ -388,8 +420,8 @@ static void append_side_send_idx(int *send_idx, int *send_off, Triple num_cells,
     }
 }
 
-static void create_neighbors(Mesh *mesh, Triple num_cells, const int *dims, const int *coords,
-                             const int *neighbor, int ndims)
+static void create_neighbors(Mesh *mesh, Triple num_cells, const int *dims,
+                             const int *coords, const int *neighbor, int ndims)
 {
     int num_neighbors = 0;
     int num_indices = 0;
@@ -452,7 +484,8 @@ static void reorder_nodes(Mesh *mesh, Triple num_cells, const int *coords)
     for (int k = 0; k < num_cells.z + 1; k++) {
         for (int j = 0; j < num_cells.y + 1; j++) {
             for (int i = 0; i < num_cells.x + 1; i++) {
-                if (!(i == 0 && coords[0]) && !(j == 0 && coords[1]) && !(k == 0 && coords[2])) {
+                if (!(i == 0 && coords[0]) && !(j == 0 && coords[1]) &&
+                    !(k == 0 && coords[2])) {
                     map[num] = num_inner++;
                 }
                 else {
@@ -471,8 +504,8 @@ static void reorder_nodes(Mesh *mesh, Triple num_cells, const int *coords)
     teal_free(map);
 }
 
-static void reorder_cells(Mesh *mesh, Triple num_cells, const int *dims, const int *coords,
-                          const int *neighbor, int ndims)
+static void reorder_cells(Mesh *mesh, Triple num_cells, const int *dims,
+                          const int *coords, const int *neighbor, int ndims)
 {
     int *map = teal_calloc(mesh->cells.num, sizeof(*map));
 

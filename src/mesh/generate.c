@@ -36,8 +36,8 @@ static void connect_cells(Mesh *mesh)
     long numflag = 0;
     long *xadj;
     long *adjncy;
-    int ret =
-        METIS_MeshToDual(&num_cells, &num_nodes, eptr, eind, &ncommon, &numflag, &xadj, &adjncy);
+    int ret = METIS_MeshToDual(&num_cells, &num_nodes, eptr, eind, &ncommon, &numflag,
+                               &xadj, &adjncy);
     if (ret != METIS_OK) {
         teal_error("METIS_MeshToDual failed (%d)", ret);
     }
@@ -57,7 +57,8 @@ static void connect_cells(Mesh *mesh)
     }
 
     mesh->cells.cell.off = cell_off;
-    mesh->cells.cell.idx = teal_realloc(cell_idx, cell_off[mesh->cells.num], sizeof(*cell_idx));
+    mesh->cells.cell.idx =
+        teal_realloc(cell_idx, cell_off[mesh->cells.num], sizeof(*cell_idx));
 
     teal_free(eptr);
     teal_free(eind);
@@ -75,7 +76,8 @@ static void reorder_entity(Mesh *mesh, int index)
 
     for (int i = 0; i < num_inner; i++) {
         map[i] = -1;
-        degree[i] = mesh->cells.cell.off[offset + i + 1] - mesh->cells.cell.off[offset + i];
+        degree[i] =
+            mesh->cells.cell.off[offset + i + 1] - mesh->cells.cell.off[offset + i];
     }
 
     int *queue = teal_calloc(num_inner, sizeof(*queue));
@@ -238,7 +240,8 @@ static void compute_face_nodes(Face *face, const Mesh *mesh, int left, int right
 {
     face->num_nodes = 0;
     for (int i = mesh->cells.node.off[left]; i < mesh->cells.node.off[left + 1]; i++) {
-        for (int j = mesh->cells.node.off[right]; j < mesh->cells.node.off[right + 1]; j++) {
+        for (int j = mesh->cells.node.off[right]; j < mesh->cells.node.off[right + 1];
+             j++) {
             if (mesh->cells.node.idx[i] == mesh->cells.node.idx[j]) {
                 assert(face->num_nodes < MAX_FACE_NODES);
                 face->node[face->num_nodes++] = mesh->cells.node.idx[i];
@@ -337,7 +340,8 @@ static void create_face_entities(Mesh *mesh)
     for (int i = 0; i < mesh->entities.num; i++) {
         face_off[i + 1] = face_off[i];
         if (i >= mesh->entities.num_inner) {
-            face_off[i + 1] += mesh->entities.cell_off[i + 1] - mesh->entities.cell_off[i];
+            face_off[i + 1] +=
+                mesh->entities.cell_off[i + 1] - mesh->entities.cell_off[i];
         }
     }
     mesh->entities.face_off = face_off;
@@ -385,8 +389,10 @@ static Vector compute_face_center(const Vector *coord, int num_nodes)
             Vector lhs[3] = {coord[0], coord[1], coord[2]};
             Vector rhs[3] = {coord[0], coord[2], coord[3]};
             double area[2] = {compute_face_area(lhs, 3), compute_face_area(rhs, 3)};
-            Vector center[2] = {compute_face_center(lhs, 3), compute_face_center(rhs, 3)};
-            Vector mul[2] = {vector_mul(area[0], center[0]), vector_mul(area[1], center[1])};
+            Vector center[2] = {compute_face_center(lhs, 3),
+                                compute_face_center(rhs, 3)};
+            Vector mul[2] = {vector_mul(area[0], center[0]),
+                             vector_mul(area[1], center[1])};
             return vector_div(vector_add(mul[0], mul[1]), area[0] + area[1]);
         }
         default: teal_error("invalid number of nodes (%d)", num_nodes);
@@ -495,8 +501,10 @@ static double compute_cell_volume(const Vector *coord, int num_nodes)
             return compute_cell_volume(lhs, 5) + compute_cell_volume(rhs, 4);
         }
         case 8: {
-            Vector lhs[6] = {coord[0], coord[1], coord[2], coord[4], coord[5], coord[6]};
-            Vector rhs[6] = {coord[0], coord[2], coord[3], coord[4], coord[6], coord[7]};
+            Vector lhs[6] = {coord[0], coord[1], coord[2],
+                             coord[4], coord[5], coord[6]};
+            Vector rhs[6] = {coord[0], coord[2], coord[3],
+                             coord[4], coord[6], coord[7]};
             return compute_cell_volume(lhs, 6) + compute_cell_volume(rhs, 6);
         }
         default: teal_error("invalid number of nodes (%d)", num_nodes);
@@ -528,31 +536,43 @@ static Vector compute_cell_center(const Vector *coord, int num_nodes)
 {
     switch (num_nodes) {
         case 4: {
-            Vector sum[2] = {vector_add(coord[0], coord[1]), vector_add(coord[2], coord[3])};
+            Vector sum[2] = {vector_add(coord[0], coord[1]),
+                             vector_add(coord[2], coord[3])};
             return vector_div(vector_add(sum[0], sum[1]), 4);
         }
         case 5: {
             Vector lhs[4] = {coord[0], coord[1], coord[2], coord[4]};
             Vector rhs[4] = {coord[0], coord[2], coord[3], coord[4]};
-            double volume[2] = {compute_cell_volume(lhs, 4), compute_cell_volume(rhs, 4)};
-            Vector center[2] = {compute_cell_center(lhs, 4), compute_cell_center(rhs, 4)};
-            Vector mul[2] = {vector_mul(volume[0], center[0]), vector_mul(volume[1], center[1])};
+            double volume[2] = {compute_cell_volume(lhs, 4),
+                                compute_cell_volume(rhs, 4)};
+            Vector center[2] = {compute_cell_center(lhs, 4),
+                                compute_cell_center(rhs, 4)};
+            Vector mul[2] = {vector_mul(volume[0], center[0]),
+                             vector_mul(volume[1], center[1])};
             return vector_div(vector_add(mul[0], mul[1]), volume[0] + volume[1]);
         }
         case 6: {
             Vector lhs[5] = {coord[0], coord[1], coord[4], coord[3], coord[5]};
             Vector rhs[4] = {coord[0], coord[1], coord[2], coord[5]};
-            double volume[2] = {compute_cell_volume(lhs, 5), compute_cell_volume(rhs, 4)};
-            Vector center[2] = {compute_cell_center(lhs, 5), compute_cell_center(rhs, 4)};
-            Vector mul[2] = {vector_mul(volume[0], center[0]), vector_mul(volume[1], center[1])};
+            double volume[2] = {compute_cell_volume(lhs, 5),
+                                compute_cell_volume(rhs, 4)};
+            Vector center[2] = {compute_cell_center(lhs, 5),
+                                compute_cell_center(rhs, 4)};
+            Vector mul[2] = {vector_mul(volume[0], center[0]),
+                             vector_mul(volume[1], center[1])};
             return vector_div(vector_add(mul[0], mul[1]), volume[0] + volume[1]);
         }
         case 8: {
-            Vector lhs[6] = {coord[0], coord[1], coord[2], coord[4], coord[5], coord[6]};
-            Vector rhs[6] = {coord[0], coord[2], coord[3], coord[4], coord[6], coord[7]};
-            double volume[2] = {compute_cell_volume(lhs, 6), compute_cell_volume(rhs, 6)};
-            Vector center[2] = {compute_cell_center(lhs, 6), compute_cell_center(rhs, 6)};
-            Vector mul[2] = {vector_mul(volume[0], center[0]), vector_mul(volume[1], center[1])};
+            Vector lhs[6] = {coord[0], coord[1], coord[2],
+                             coord[4], coord[5], coord[6]};
+            Vector rhs[6] = {coord[0], coord[2], coord[3],
+                             coord[4], coord[6], coord[7]};
+            double volume[2] = {compute_cell_volume(lhs, 6),
+                                compute_cell_volume(rhs, 6)};
+            Vector center[2] = {compute_cell_center(lhs, 6),
+                                compute_cell_center(rhs, 6)};
+            Vector mul[2] = {vector_mul(volume[0], center[0]),
+                             vector_mul(volume[1], center[1])};
             return vector_div(vector_add(mul[0], mul[1]), volume[0] + volume[1]);
         }
         default: teal_error("invalid number of nodes (%d)", num_nodes);
@@ -561,9 +581,11 @@ static Vector compute_cell_center(const Vector *coord, int num_nodes)
 
 static void collect_centers(Vector *center, const Mesh *mesh)
 {
-    Vector *send = teal_calloc(mesh->neighbors.send.off[mesh->neighbors.num], sizeof(*send));
+    Vector *send =
+        teal_calloc(mesh->neighbors.send.off[mesh->neighbors.num], sizeof(*send));
     for (int i = 0; i < mesh->neighbors.num; i++) {
-        for (int j = mesh->neighbors.send.off[i]; j < mesh->neighbors.send.off[i + 1]; j++) {
+        for (int j = mesh->neighbors.send.off[i]; j < mesh->neighbors.send.off[i + 1];
+             j++) {
             send[j] = center[mesh->neighbors.send.idx[j]];
         }
     }
@@ -611,7 +633,8 @@ static void compute_cell_centers(Mesh *mesh)
     collect_centers(center, mesh);
 
     for (int i = mesh->entities.off_boundary; i < mesh->entities.num; i++) {
-        for (int j = mesh->entities.cell_off[i]; j < mesh->entities.cell_off[i + 1]; j++) {
+        for (int j = mesh->entities.cell_off[i]; j < mesh->entities.cell_off[i + 1];
+             j++) {
             center[j] = matrix_vector(mesh->entities.rotation[i], center[j]);
             vector_iadd(&center[j], mesh->entities.translation[i]);
         }
@@ -677,17 +700,19 @@ static void compute_cell_offsets(Mesh *mesh)
 }
 
 static Vector compute_face_weight(Vector delta, const double *r11, const double *r12,
-                                  const double *r22, const double *r13, const double *r23,
-                                  const double *r33, int idx)
+                                  const double *r22, const double *r13,
+                                  const double *r23, const double *r33, int idx)
 {
     static const double tol = 1e-8;
 
     Vector weight = {0};
-    double beta = ((r12[idx] * r23[idx]) - (r13[idx] * r22[idx])) / (r11[idx] * r22[idx]);
+    double beta =
+        ((r12[idx] * r23[idx]) - (r13[idx] * r22[idx])) / (r11[idx] * r22[idx]);
     Vector alpha;
     alpha.x = delta.x / sq(r11[idx]);
     alpha.y = (delta.y - (r12[idx] / r11[idx] * delta.x)) / sq(r22[idx]);
-    alpha.z = (delta.z - (r23[idx] / r22[idx] * delta.y) + (beta * delta.x)) / sq(r33[idx]);
+    alpha.z =
+        (delta.z - (r23[idx] / r22[idx] * delta.y) + (beta * delta.x)) / sq(r33[idx]);
     weight.x += alpha.x;
     if (r22[idx] > tol) {
         weight.x += -r12[idx] / r11[idx] * alpha.y;
@@ -748,7 +773,8 @@ static void compute_face_weights(Mesh *mesh)
         weight[i].left = compute_face_weight(delta, r11, r12, r22, r13, r23, r33, left);
         if (right < mesh->cells.num_inner) {
             vector_imul(&delta, -1);
-            weight[i].right = compute_face_weight(delta, r11, r12, r22, r13, r23, r33, right);
+            weight[i].right =
+                compute_face_weight(delta, r11, r12, r22, r13, r23, r33, right);
         }
     }
     mesh->faces.weight = weight;
@@ -790,7 +816,8 @@ static void compute_entity_volumes(Mesh *mesh)
 {
     double *volume = teal_calloc(mesh->entities.num, sizeof(*volume));
     for (int i = 0; i < mesh->entities.num_inner; i++) {
-        for (int j = mesh->entities.cell_off[i]; j < mesh->entities.cell_off[i + 1]; j++) {
+        for (int j = mesh->entities.cell_off[i]; j < mesh->entities.cell_off[i + 1];
+             j++) {
             volume[i] += mesh->cells.volume[j];
         }
     }

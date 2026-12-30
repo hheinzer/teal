@@ -1,7 +1,9 @@
 # manufactured solution for a trigonometric Navier-Stokes flow
 from sympy import Matrix, ccode, simplify, sin, symbols
 
-gamma, mu, prandtl, x, y, z, t, a, b, c = symbols("gamma mu prandtl x[X] x[Y] x[Z] time a b c")
+gamma, mu, prandtl, x, y, z, t, a, b, c = symbols(
+    "gamma mu prandtl x[X] x[Y] x[Z] time a b c"
+)
 
 # conserved fields
 rho = 2 + a * sin(b * (x + y + z) - c * t)
@@ -41,6 +43,14 @@ GV = Matrix([0, tauXY, tauYY, tauYZ, u * tauXY + v * tauYY + w * tauYZ - qY])
 HV = Matrix([0, tauXZ, tauYZ, tauZZ, u * tauXZ + v * tauYZ + w * tauZZ - qZ])
 
 # source term for the manufactured solution
-Q = W.diff(t) + FC.diff(x) + GC.diff(y) + HC.diff(z) - FV.diff(x) - GV.diff(y) - HV.diff(z)
+Q = (
+    W.diff(t)
+    + FC.diff(x)
+    + GC.diff(y)
+    + HC.diff(z)
+    - FV.diff(x)
+    - GV.diff(y)
+    - HV.diff(z)
+)
 for i, var in enumerate(["D", "DU", "DV", "DW", "DE"]):
     print(f"q[{var}] =", ccode(simplify(Q[i])), ";")

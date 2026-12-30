@@ -29,7 +29,8 @@ void equations_boundary(const Equations *eqns, void *primitive_, double time)
             for (int j = face_off[i]; j < face_off[i + 1]; j++) {
                 int left = cell_idx[j].left;
                 int right = cell_idx[j].right;
-                compute[i](primitive[right], property, center[right], time, primitive[left]);
+                compute[i](primitive[right], property, center[right], time,
+                           primitive[left]);
             }
         }
         else {
@@ -37,14 +38,15 @@ void equations_boundary(const Equations *eqns, void *primitive_, double time)
             for (int j = face_off[i]; j < face_off[i + 1]; j++) {
                 int left = cell_idx[j].left;
                 int right = cell_idx[j].right;
-                condition[i](primitive[right], primitive[left], property, basis[j], context[i]);
+                condition[i](primitive[right], primitive[left], property, basis[j],
+                             context[i]);
             }
         }
     }
 }
 
-void equations_boundary_face(const Equations *eqns, void *primitive_, const void *gradient_,
-                             double time)
+void equations_boundary_face(const Equations *eqns, void *primitive_,
+                             const void *gradient_, double time)
 {
     assert(eqns && primitive_ && gradient_);
 
@@ -74,8 +76,8 @@ void equations_boundary_face(const Equations *eqns, void *primitive_, const void
             for (int j = face_off[i]; j < face_off[i + 1]; j++) {
                 int left = cell_idx[j].left;
                 int right = cell_idx[j].right;
-                face_reconstruct(primitive_l, primitive[left], gradient[left], offset[j].left,
-                                 stride);
+                face_reconstruct(primitive_l, primitive[left], gradient[left],
+                                 offset[j].left, stride);
                 compute[i](primitive[right], property, center[j], time, primitive_l);
             }
         }
@@ -84,9 +86,10 @@ void equations_boundary_face(const Equations *eqns, void *primitive_, const void
             for (int j = face_off[i]; j < face_off[i + 1]; j++) {
                 int left = cell_idx[j].left;
                 int right = cell_idx[j].right;
-                face_reconstruct(primitive_l, primitive[left], gradient[left], offset[j].left,
-                                 stride);
-                condition[i](primitive[right], primitive_l, property, basis[j], context[i]);
+                face_reconstruct(primitive_l, primitive[left], gradient[left],
+                                 offset[j].left, stride);
+                condition[i](primitive[right], primitive_l, property, basis[j],
+                             context[i]);
             }
         }
     }

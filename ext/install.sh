@@ -45,14 +45,16 @@ fi
 
 if missing parmetis; then
     fetch parmetis KarypisLab/ParMETIS fc99804e3f043dd951e37775e30db697444816b8
-    build parmetis -DCMAKE_C_COMPILER=mpicc -DGKLIB_PATH="$prefix" -DMETIS_PATH="$prefix"
+    build parmetis -DCMAKE_C_COMPILER=mpicc \
+        -DGKLIB_PATH="$prefix" -DMETIS_PATH="$prefix"
 fi
 
 # keep this last, the Makefile checks for libhdf5.a
 if missing hdf5; then
     fetch hdf5 HDFGroup/hdf5 hdf5_1.14.6
-    build hdf5 -DCMAKE_C_COMPILER=mpicc -DHDF5_ENABLE_PARALLEL=ON -DBUILD_SHARED_LIBS=OFF \
-        -DBUILD_TESTING=OFF -DHDF5_BUILD_TOOLS=OFF -DHDF5_BUILD_EXAMPLES=OFF \
+    build hdf5 -DCMAKE_C_COMPILER=mpicc -DHDF5_ENABLE_PARALLEL=ON \
+        -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF \
+        -DHDF5_BUILD_TOOLS=OFF -DHDF5_BUILD_EXAMPLES=OFF \
         -DHDF5_BUILD_HL_LIB=OFF -DHDF5_BUILD_CPP_LIB=OFF -DHDF5_BUILD_FORTRAN=OFF \
         -DHDF5_ENABLE_Z_LIB_SUPPORT=OFF -DHDF5_ENABLE_SZIP_SUPPORT=OFF
 fi

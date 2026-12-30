@@ -15,8 +15,8 @@ static void exact(void *primitive_, const double *property, Vector center, doubl
     primitive->density = 2 + (a * sin(phase));
     primitive->velocity.x = primitive->velocity.y = primitive->velocity.z = 1;
     primitive->pressure =
-        (gamma - 1) *
-        (sq(primitive->density) - (primitive->density * vector_norm2(primitive->velocity) / 2));
+        (gamma - 1) * (sq(primitive->density) -
+                       (primitive->density * vector_norm2(primitive->velocity) / 2));
 }
 
 static void source(void *source_, const double *property, Vector center, double time,
@@ -31,12 +31,14 @@ static void source(void *source_, const double *property, Vector center, double 
     double cos_phase = cos(phase);
     source->density = a * ((3 * b) - c) * cos_phase;
     source->momentum.x = source->momentum.y = source->momentum.z =
-        a * ((b * ((gamma - 1) * ((4 * a * sin_phase) + 5))) + (6 * b) - (2 * c)) * cos_phase / 2;
+        a * ((b * ((gamma - 1) * ((4 * a * sin_phase) + 5))) + (6 * b) - (2 * c)) *
+        cos_phase / 2;
     source->energy =
         0.5 * a *
         ((2 * a * prandtl * ((3 * b * gamma) - c) * sin(2 * phase)) +
          (6 * b * b * gamma * viscosity * sin_phase) +
-         (((15 * b * gamma * prandtl) + (9 * b * prandtl) - (8 * c * prandtl)) * cos_phase)) /
+         (((15 * b * gamma * prandtl) + (9 * b * prandtl) - (8 * c * prandtl)) *
+          cos_phase)) /
         prandtl;
 }
 

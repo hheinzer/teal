@@ -30,8 +30,8 @@ static void initialize_flux(const Equations *eqns, void *flux_, int index)
     }
 }
 
-static void compute_convective_flux_O1(const Equations *eqns, const void *primitive_, void *flux_,
-                                       int index)
+static void compute_convective_flux_O1(const Equations *eqns, const void *primitive_,
+                                       void *flux_, int index)
 {
     Pair *cell_idx = eqns->mesh->faces.cell_idx;
     Matrix *basis = eqns->mesh->faces.basis;
@@ -53,8 +53,8 @@ static void compute_convective_flux_O1(const Equations *eqns, const void *primit
     }
 }
 
-static void compute_viscous_flux_O2(const Equations *eqns, const void *primitive_, void *flux_,
-                                    const void *gradient_, int index)
+static void compute_viscous_flux_O2(const Equations *eqns, const void *primitive_,
+                                    void *flux_, const void *gradient_, int index)
 {
     Pair *cell_idx = eqns->mesh->faces.cell_idx;
     Matrix *basis = eqns->mesh->faces.basis;
@@ -78,13 +78,14 @@ static void compute_viscous_flux_O2(const Equations *eqns, const void *primitive
         int right = cell_idx[i].right;
         face_average(primitive_m, primitive[left], primitive[right], stride_p);
         memcpy(gradient_m, gradient[left], sizeof(gradient_m));
-        face_correct(gradient_m, primitive[left], primitive[right], correction[i], stride_p);
+        face_correct(gradient_m, primitive[left], primitive[right], correction[i],
+                     stride_p);
         viscous(flux[j], primitive_m, gradient_m, property, basis[i]);
     }
 }
 
-static void compute_convective_flux_O2(const Equations *eqns, const void *primitive_, void *flux_,
-                                       const void *gradient_, int index)
+static void compute_convective_flux_O2(const Equations *eqns, const void *primitive_,
+                                       void *flux_, const void *gradient_, int index)
 {
     Pair *cell_idx = eqns->mesh->faces.cell_idx;
     Matrix *basis = eqns->mesh->faces.basis;
@@ -105,13 +106,14 @@ static void compute_convective_flux_O2(const Equations *eqns, const void *primit
     for (int i = face_off[index], j = 0; i < face_off[index + 1]; i++, j++) {
         int left = cell_idx[i].left;
         int right = cell_idx[i].right;
-        face_reconstruct(primitive_l, primitive[left], gradient[left], offset[i].left, stride_p);
+        face_reconstruct(primitive_l, primitive[left], gradient[left], offset[i].left,
+                         stride_p);
         convective(flux[j], primitive_l, primitive[right], property, basis[i]);
     }
 }
 
-void equations_flux(const Equations *eqns, const char *entity, void *primitive, void *convective,
-                    void *viscous, double time)
+void equations_flux(const Equations *eqns, const char *entity, void *primitive,
+                    void *convective, void *viscous, double time)
 {
     assert(eqns && entity && primitive);
 
@@ -146,7 +148,8 @@ void equations_flux(const Equations *eqns, const char *entity, void *primitive, 
 
             if (eqns->convective.flux) {
                 equations_boundary_face(eqns, primitive, gradient, time);
-                compute_convective_flux_O2(eqns, primitive, convective, gradient, index);
+                compute_convective_flux_O2(eqns, primitive, convective, gradient,
+                                           index);
             }
 
             teal_free(gradient);

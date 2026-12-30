@@ -4,8 +4,8 @@
 
 static const double mach = 0.1, reynolds = 100;
 
-static void moving_wall(void *outer_, const double *property, Vector center, double time,
-                        const void *context)
+static void moving_wall(void *outer_, const double *property, Vector center,
+                        double time, const void *context)
 {
     NavierStokesPrimitive *outer = outer_;
     const NavierStokesPrimitive *inner = context;

@@ -2,10 +2,11 @@
 
 #include "euler.h"
 
-static const double gravity = 0.1, density_high = 2, density_low = 1, pressure_ref = 2.5;
+static const double gravity = 0.1, density_high = 2, density_low = 1,
+                    pressure_ref = 2.5;
 
-static void initial(void *primitive_, const double *property, Vector center, double time,
-                    const void *context)
+static void initial(void *primitive_, const double *property, Vector center,
+                    double time, const void *context)
 {
     EulerPrimitive *primitive = primitive_;
     primitive->density = (center.y > 0) ? density_high : density_low;

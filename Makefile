@@ -7,8 +7,8 @@ EXT = ext/install
 LDLIBS = -L$(EXT)/lib -lhdf5 -lparmetis -lmetis -lGKlib -ldl -lm
 
 # default flags
-CFLAGS = -isystem $(EXT)/include -Isrc -std=c99 -g3 -Wall -Wextra -Wpedantic \
-		 -Wshadow -Wwrite-strings -Wconversion \
+CFLAGS = -isystem $(EXT)/include -Isrc -std=c99 -g3 \
+		 -Wall -Wextra -Wpedantic -Wshadow -Wwrite-strings -Wconversion \
 		 -Wno-unused-parameter -Wno-unused-function -Wno-sign-conversion \
 		 -Wno-discarded-qualifiers -Wno-unknown-warning-option \
 		 -MMD -MP
@@ -52,9 +52,11 @@ test: $(filter bin/test/%, $(BIN)) | $(filter test/%, $(MSH))
 	exit $$status
 
 check: compile_commands.json
-	@cppcheck --project=compile_commands.json --check-level=exhaustive --enable=all \
-		--error-exitcode=1 --suppress=checkersReport --suppress=missingIncludeSystem \
-		--suppress=constVariablePointer --suppress=constVariable --suppress=unusedFunction
+	@cppcheck --project=compile_commands.json \
+		--check-level=exhaustive --enable=all --error-exitcode=1 \
+		--suppress=checkersReport --suppress=missingIncludeSystem \
+		--suppress=constVariablePointer --suppress=constVariable \
+		--suppress=unusedFunction
 
 tidy: compile_commands.json | $(EXT)/lib/libhdf5.a
 	@clang-tidy --quiet $$(find src run test -type f -name '*.[ch]')

@@ -9,8 +9,9 @@
 #include "teal.h"
 #include "utils.h"
 
-static void matvec(const Equations *eqns, const void *conserved_, const void *derivative_,
-                   const void *basis_, void *result_, double time, double step, double fd_scale)
+static void matvec(const Equations *eqns, const void *conserved_,
+                   const void *derivative_, const void *basis_, void *result_,
+                   double time, double step, double fd_scale)
 {
     int num_cells = eqns->mesh->cells.num;
     int num_inner = eqns->mesh->cells.num_inner;
@@ -41,7 +42,8 @@ static void matvec(const Equations *eqns, const void *conserved_, const void *de
 
     for (int i = 0; i < num_inner; i++) {
         for (int j = 0; j < stride_c; j++) {
-            result[i][j] = basis[i][j] - (step * (derivative1[i][j] - derivative[i][j]) / eps);
+            result[i][j] =
+                basis[i][j] - (step * (derivative1[i][j] - derivative[i][j]) / eps);
         }
     }
 
@@ -50,8 +52,8 @@ static void matvec(const Equations *eqns, const void *conserved_, const void *de
 }
 
 void gmres(const Equations *eqns, const void *conserved_, const void *derivative_,
-           const void *residual_, void *increment_, double time, double step, double norm,
-           double fd_scale, const NewtonKrylov *ctx)
+           const void *residual_, void *increment_, double time, double step,
+           double norm, double fd_scale, const NewtonKrylov *ctx)
 {
     double tol = ctx->krylov_tolerance;
     int dim = ctx->krylov_dimension;
@@ -101,7 +103,8 @@ void gmres(const Equations *eqns, const void *conserved_, const void *derivative
 
         for (int i = 0; i < iter; i++) {
             double tmp = (cosine[i] * hess[i][iter]) + (sine[i] * hess[i + 1][iter]);
-            hess[i + 1][iter] = (-sine[i] * hess[i][iter]) + (cosine[i] * hess[i + 1][iter]);
+            hess[i + 1][iter] =
+                (-sine[i] * hess[i][iter]) + (cosine[i] * hess[i + 1][iter]);
             hess[i][iter] = tmp;
         }
 

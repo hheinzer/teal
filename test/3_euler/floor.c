@@ -18,7 +18,8 @@ int main(int argc, char **argv)
     test(is_close(primitive.velocity.x, 1));
     test(is_close(primitive.pressure, 1));
 
-    EulerConserved negative_pressure = {.density = 1, .momentum = {.x = 1}, .energy = 0.4};
+    EulerConserved negative_pressure = {
+        .density = 1, .momentum = {.x = 1}, .energy = 0.4};
     euler_primitive(&primitive, &negative_pressure, &gamma);
     test(primitive.pressure > 0);
 

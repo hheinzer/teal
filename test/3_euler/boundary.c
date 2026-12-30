@@ -12,8 +12,8 @@ static void modify(Vector *coord)
     coord->y += 0.2 * (1 - coord->y) * sin(M_PI * coord->x);
 }
 
-static void initial(void *primitive_, const double *property, Vector center, double time,
-                    const void *context)
+static void initial(void *primitive_, const double *property, Vector center,
+                    double time, const void *context)
 {
     EulerPrimitive *primitive = primitive_;
     primitive->density = 1 + (0.2 * sin(3 * center.x) * cos(2 * center.y));

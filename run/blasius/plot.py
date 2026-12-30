@@ -51,7 +51,9 @@ def main():
     fig, ax = plt.subplots(nrows=2, height_ratios=[1, 2])
 
     mag = np.linalg.norm(mesh[scalars], axis=1)
-    im = ax[0].imshow(img, extent=mesh.bounds, vmin=mag.min(), vmax=mag.max(), cmap=cmap)
+    im = ax[0].imshow(
+        img, extent=mesh.bounds, vmin=mag.min(), vmax=mag.max(), cmap=cmap
+    )
     ax[0].set_xlabel("x-axis")
     ax[0].set_ylabel("y-axis")
 

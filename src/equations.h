@@ -9,14 +9,16 @@ typedef struct Equations Equations;
 typedef double Timestep(const void *primitive, const double *property, double volume,
                         Vector projection);
 
-// Compute the numerical flux at a face given left/right primitive states and face geometry.
-typedef void Convective(void *flux, const void *left, const void *right, const double *property,
-                        Matrix basis);
+// Compute the numerical flux at a face given left/right primitive states and face
+// geometry.
+typedef void Convective(void *flux, const void *left, const void *right,
+                        const double *property, Matrix basis);
 
 // Select a convective flux scheme by name.
 typedef Convective *ConvectiveSelect(const char *name);
 
-// Compute the viscous flux at a face given the primitive state, gradient, and face geometry.
+// Compute the viscous flux at a face given the primitive state, gradient, and face
+// geometry.
 typedef void Viscous(void *flux, const void *primitive, const void *gradient,
                      const double *property, Matrix basis);
 
@@ -28,8 +30,8 @@ typedef void Compute(void *, const double *property, Vector center, double time,
                      const void *context);
 
 // Compute the outer (ghost) primitive state from the inner state and face geometry.
-typedef void Boundary(void *outer, const void *inner, const double *property, Matrix basis,
-                      const void *context);
+typedef void Boundary(void *outer, const void *inner, const double *property,
+                      Matrix basis, const void *context);
 
 // Select a boundary condition by name.
 typedef Boundary *BoundarySelect(const char *name);
@@ -115,20 +117,22 @@ Equations *equations_create(const Mesh *mesh, const char *name, Timestep *timest
                             ConvectiveSelect *convective, ViscousSelect *viscous,
                             BoundarySelect *boundary);
 
-// Register `num` primitive variables with names, dimensions, and a conserved-to-primitive callback.
-void equations_create_primitive(Equations *eqns, const char **name, const int *dimension,
-                                Convert *convert, int num);
+// Register `num` primitive variables with names, dimensions, and a
+// conserved-to-primitive callback.
+void equations_create_primitive(Equations *eqns, const char **name,
+                                const int *dimension, Convert *convert, int num);
 
-// Register `num` conserved variables with names, dimensions, and a primitive-to-conserved callback.
-void equations_create_conserved(Equations *eqns, const char **name, const int *dimension,
-                                Convert *convert, int num);
+// Register `num` conserved variables with names, dimensions, and a
+// primitive-to-conserved callback.
+void equations_create_conserved(Equations *eqns, const char **name,
+                                const int *dimension, Convert *convert, int num);
 
 // Register a reference solution callback for error norms.
 void equations_create_reference(Equations *eqns, Compute *compute);
 
 // Register `num` physical properties with names and values.
-void equations_create_properties(Equations *eqns, const char **name, const double *property,
-                                 int num);
+void equations_create_properties(Equations *eqns, const char **name,
+                                 const double *property, int num);
 
 // Set the spatial order of the reconstruction (1 or 2).
 void equations_set_space_order(Equations *eqns, int space_order);
@@ -142,13 +146,16 @@ void equations_set_viscous_flux(Equations *eqns, const char *name);
 // Select the gradient limiter by name with a scaling coefficient.
 void equations_set_limiter(Equations *eqns, const char *name, double coefficient);
 
-// Set the boundary condition for an entity by name; pass either `name` or `compute`, not both.
-void equations_set_boundary_condition(Equations *eqns, const char *entity, const char *name,
-                                      Compute *compute, const void *context);
+// Set the boundary condition for an entity by name; pass either `name` or `compute`,
+// not both.
+void equations_set_boundary_condition(Equations *eqns, const char *entity,
+                                      const char *name, Compute *compute,
+                                      const void *context);
 
-// Set the initial condition for an entity; pass either `compute` or `initial`, not both.
-void equations_set_initial_condition(Equations *eqns, const char *entity, Compute *compute,
-                                     const void *initial);
+// Set the initial condition for an entity; pass either `compute` or `initial`, not
+// both.
+void equations_set_initial_condition(Equations *eqns, const char *entity,
+                                     Compute *compute, const void *initial);
 
 // Override a named physical property value.
 void equations_set_property(Equations *eqns, const char *name, double property);
@@ -166,8 +173,8 @@ double equations_timestep(const Equations *eqns, const void *primitive);
 void equations_boundary(const Equations *eqns, void *primitive, double time);
 
 // Apply boundary conditions using the inner state reconstructed at the boundary faces.
-void equations_boundary_face(const Equations *eqns, void *primitive, const void *gradient,
-                             double time);
+void equations_boundary_face(const Equations *eqns, void *primitive,
+                             const void *gradient, double time);
 
 // Compute cell-centered gradients of primitive variables.
 void equations_gradient(const Equations *eqns, void *primitive, void *gradient);
@@ -176,7 +183,8 @@ void equations_gradient(const Equations *eqns, void *primitive, void *gradient);
 void equations_limiter(const Equations *eqns, const void *primitive, void *gradient);
 
 // Compute the time derivative of the conserved variables.
-void equations_derivative(const Equations *eqns, void *primitive, void *derivative, double time);
+void equations_derivative(const Equations *eqns, void *primitive, void *derivative,
+                          double time);
 
 // Compute the volume-weighted L2 norm of the derivative.
 void equations_residual(const Equations *eqns, const void *derivative, void *residual);
@@ -186,8 +194,8 @@ void equations_average(const Equations *eqns, const char *entity, const void *pr
                        void *average);
 
 // Compute the convective and viscous fluxes at the faces of a named boundary entity.
-void equations_flux(const Equations *eqns, const char *entity, void *primitive, void *convective,
-                    void *viscous, double time);
+void equations_flux(const Equations *eqns, const char *entity, void *primitive,
+                    void *convective, void *viscous, double time);
 
 // Compute the L2 error norm against the reference solution.
 void equations_norm(const Equations *eqns, void *norm, double time);

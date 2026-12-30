@@ -23,8 +23,9 @@ Dual *dual_init(const Grid *grid)
     long ncommon = 3;
     long *xadj;
     long *adjncy;
-    int ret = ParMETIS_V3_Mesh2Dual(dual->dist, grid->cells.node_off, grid->cells.node_idx,
-                                    &numflag, &ncommon, &xadj, &adjncy, &sync.comm);
+    int ret =
+        ParMETIS_V3_Mesh2Dual(dual->dist, grid->cells.node_off, grid->cells.node_idx,
+                              &numflag, &ncommon, &xadj, &adjncy, &sync.comm);
     if (ret != METIS_OK) {
         teal_error("ParMETIS_V3_Mesh2Dual failed (%d)", ret);
     }
@@ -100,9 +101,9 @@ long *dual_partition(Dual *dual, const Grid *grid)
 
     long options[3] = {0};
     long edgecut;
-    int ret =
-        ParMETIS_V3_PartKway(dual->dist, dual->xadj, dual->adjncy, vwgt, 0, &wgtflag, &numflag,
-                             &ncon, &nparts, tpwgts, ubvec, options, &edgecut, part, &sync.comm);
+    int ret = ParMETIS_V3_PartKway(dual->dist, dual->xadj, dual->adjncy, vwgt, 0,
+                                   &wgtflag, &numflag, &ncon, &nparts, tpwgts, ubvec,
+                                   options, &edgecut, part, &sync.comm);
     if (ret != METIS_OK) {
         teal_error("ParMETIS_V3_PartKway failed (%d)", ret);
     }
@@ -121,8 +122,9 @@ long *dual_partition(Dual *dual, const Grid *grid)
         teal_error("invalid partition size (%ld)", num_inner[sync.rank]);
     }
 
-    // this should not be necessary since outer cells have a weight of 0, and should therefore be
-    // assigned to same partition as their connected inner cells; do it anyways to be safe
+    // this should not be necessary since outer cells have a weight of 0, and should
+    // therefore be assigned to same partition as their connected inner cells; do it
+    // anyways to be safe
     collect_outer(part, dual, grid);
 
     teal_free(vwgt);
@@ -167,8 +169,10 @@ static Map *compute_node_map(const Grid *grid, int *num_nodes)
     Map *map = teal_calloc((int)max_nodes, sizeof(*map));
     int num = 0;
     for (int i = grid->entities.off_boundary; i < grid->entities.num; i++) {
-        for (int j = grid->entities.cell_off[i]; j < grid->entities.cell_off[i + 1]; j++) {
-            for (long k = grid->cells.node_off[j]; k < grid->cells.node_off[j + 1]; k++) {
+        for (int j = grid->entities.cell_off[i]; j < grid->entities.cell_off[i + 1];
+             j++) {
+            for (long k = grid->cells.node_off[j]; k < grid->cells.node_off[j + 1];
+                 k++) {
                 map[num].entity = i;
                 map[num].node = grid->cells.node_idx[k];
                 map[num].peer = -1;
@@ -218,7 +222,8 @@ static Map *compute_node_map(const Grid *grid, int *num_nodes)
 
     for (int i = 0; i < *num_nodes; i++) {
         if (map[i].peer == -1) {
-            teal_error("missing periodic peer node (%d, %" PRIi64 ")", map[i].entity, map[i].node);
+            teal_error("missing periodic peer node (%d, %" PRIi64 ")", map[i].entity,
+                       map[i].node);
         }
     }
 
@@ -238,8 +243,9 @@ static MPI_Datatype datatype_cell(void)
 {
     MPI_Datatype datatype;
     int len[5] = {1, 1, MAX_CELL_NODES, 1, 1};
-    MPI_Aint off[5] = {offsetof(Cell, entity), offsetof(Cell, num_nodes), offsetof(Cell, node),
-                       offsetof(Cell, inner), offsetof(Cell, idx)};
+    MPI_Aint off[5] = {offsetof(Cell, entity), offsetof(Cell, num_nodes),
+                       offsetof(Cell, node), offsetof(Cell, inner),
+                       offsetof(Cell, idx)};
     MPI_Datatype type[5] = {MPI_INT, MPI_INT, MPI_LONG, MPI_LONG, MPI_INT};
     MPI_Type_create_struct(5, len, off, type, &datatype);
     return sync_resized(datatype, sizeof(Cell));
@@ -271,14 +277,17 @@ static long *collect_edges(const Dual *dual, const Grid *grid, int num_edges)
     Cell *cell = teal_calloc(num_edges, sizeof(*cell));
     int num = 0;
     for (int i = grid->entities.off_boundary; i < grid->entities.num; i++) {
-        for (int j = grid->entities.cell_off[i]; j < grid->entities.cell_off[i + 1]; j++) {
+        for (int j = grid->entities.cell_off[i]; j < grid->entities.cell_off[i + 1];
+             j++) {
             cell[num].entity = i;
             cell[num].num_nodes = 0;
-            for (long k = grid->cells.node_off[j]; k < grid->cells.node_off[j + 1]; k++) {
+            for (long k = grid->cells.node_off[j]; k < grid->cells.node_off[j + 1];
+                 k++) {
                 assert(cell[num].num_nodes < MAX_CELL_NODES);
                 cell[num].node[cell[num].num_nodes++] = grid->cells.node_idx[k];
             }
-            sort(cell[num].node, cell[num].num_nodes, sizeof(*cell[num].node), compare_long);
+            sort(cell[num].node, cell[num].num_nodes, sizeof(*cell[num].node),
+                 compare_long);
             assert(dual->xadj[j + 1] - dual->xadj[j] == 1);
             cell[num].inner = dual->adjncy[dual->xadj[j]];
             cell[num].idx = num;
@@ -324,7 +333,8 @@ static long *collect_edges(const Dual *dual, const Grid *grid, int num_edges)
     long *edge = teal_calloc(num_edges, sizeof(*edge));
     for (int i = 0; i < num_edges; i++) {
         if (peer[i].inner == -1) {
-            teal_error("missing periodic peer cell (%d, %ld)", peer[i].entity, cell[i].inner);
+            teal_error("missing periodic peer cell (%d, %ld)", peer[i].entity,
+                       cell[i].inner);
         }
         edge[cell[i].idx] = peer[i].inner;
     }

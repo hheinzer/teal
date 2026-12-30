@@ -60,7 +60,8 @@ double simulation_run(Simulation *sim)
     double *residual = teal_calloc(stride, sizeof(*residual));
 
     teal_print("Running simulation");
-    teal_print("\t %13s %13s %13s %13s %13s", "iter", "time", "step", "residual", "wtime");
+    teal_print("\t %13s %13s %13s %13s %13s", "iter", "time", "step", "residual",
+               "wtime");
 
     signal(SIGINT, handler);
     signal(SIGTERM, handler);
@@ -72,7 +73,8 @@ double simulation_run(Simulation *sim)
     int iter = 0;
     int has_converged = 0;
     int has_terminated = 0;
-    while (iter < max_iter && !has_reached(time, max_time) && !has_converged && !has_terminated) {
+    while (iter < max_iter && !has_reached(time, max_time) && !has_converged &&
+           !has_terminated) {
         double max_step = fmin(max_time, out_time) - time;
         double step0 = advance(eqns, &time, residual, max_step, courant, context);
         iter += 1;
@@ -88,7 +90,8 @@ double simulation_run(Simulation *sim)
         }
 
         if (condition[0]) {
-            has_converged = ((variable >= 0) ? residual[variable] : max_residual) < threshold;
+            has_converged =
+                ((variable >= 0) ? residual[variable] : max_residual) < threshold;
         }
 
         has_terminated = sig_terminate;

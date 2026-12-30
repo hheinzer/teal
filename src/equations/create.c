@@ -49,8 +49,8 @@ static void create_variables(EquationsVariables *variables, const Equations *eqn
     variables->data = teal_calloc(eqns->mesh->cells.num, sizeof(double[stride]));
 }
 
-void equations_create_primitive(Equations *eqns, const char **name, const int *dimension,
-                                Convert *convert, int num)
+void equations_create_primitive(Equations *eqns, const char **name,
+                                const int *dimension, Convert *convert, int num)
 {
     assert(eqns && name && dimension && num > 0);
     eqns->primitive.name = teal_calloc(num, sizeof(*eqns->primitive.name));
@@ -61,8 +61,8 @@ void equations_create_primitive(Equations *eqns, const char **name, const int *d
     eqns->primitive.func.convert = convert;
 }
 
-void equations_create_conserved(Equations *eqns, const char **name, const int *dimension,
-                                Convert *convert, int num)
+void equations_create_conserved(Equations *eqns, const char **name,
+                                const int *dimension, Convert *convert, int num)
 {
     assert(eqns && name && dimension && num > 0);
     eqns->conserved.name = teal_calloc(num, sizeof(*eqns->conserved.name));
@@ -85,8 +85,8 @@ void equations_create_reference(Equations *eqns, Compute *compute)
     eqns->reference.func.compute = compute;
 }
 
-void equations_create_properties(Equations *eqns, const char **name, const double *property,
-                                 int num)
+void equations_create_properties(Equations *eqns, const char **name,
+                                 const double *property, int num)
 {
     assert(eqns && name && property && num > 0);
     eqns->properties.num = num;

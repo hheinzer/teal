@@ -63,11 +63,13 @@ static void split_entity(Mesh *mesh, int index, int offset)
     strcat(name[index], "-a");
     strcat(name[index + 1], "-b");
 
-    int *cell_off = teal_realloc(mesh->entities.cell_off, num_entities + 1, sizeof(*cell_off));
+    int *cell_off =
+        teal_realloc(mesh->entities.cell_off, num_entities + 1, sizeof(*cell_off));
     move(&cell_off[index + 2], &cell_off[index + 1], num_move, sizeof(*cell_off));
     cell_off[index + 1] = cell_off[index] + offset;
 
-    Matrix *rotation = teal_realloc(mesh->entities.rotation, num_entities, sizeof(*rotation));
+    Matrix *rotation =
+        teal_realloc(mesh->entities.rotation, num_entities, sizeof(*rotation));
     move(&rotation[index + 1], &rotation[index], num_move, sizeof(*rotation));
 
     Vector *translation =

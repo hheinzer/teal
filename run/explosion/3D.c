@@ -1,7 +1,7 @@
 #include "euler.h"
 
-static void initial(void *primitive_, const double *property, Vector center, double time,
-                    const void *context)
+static void initial(void *primitive_, const double *property, Vector center,
+                    double time, const void *context)
 {
     EulerPrimitive *primitive = primitive_;
     EulerPrimitive inner = {.density = 1, .pressure = 1};

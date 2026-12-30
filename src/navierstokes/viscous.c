@@ -19,7 +19,8 @@ static void central(void *flux_, const void *primitive_, const void *gradient_,
     double prandtl = property[NAVIERSTOKES_PRANDTL];
 
     Matrix tau;
-    double divergence = gradient->velocity.x.x + gradient->velocity.y.y + gradient->velocity.z.z;
+    double divergence =
+        gradient->velocity.x.x + gradient->velocity.y.y + gradient->velocity.z.z;
     tau.x.x = 2 * viscosity * (gradient->velocity.x.x - (divergence / 3));
     tau.y.y = 2 * viscosity * (gradient->velocity.y.y - (divergence / 3));
     tau.z.z = 2 * viscosity * (gradient->velocity.z.z - (divergence / 3));
@@ -27,10 +28,11 @@ static void central(void *flux_, const void *primitive_, const void *gradient_,
     tau.z.x = tau.x.z = viscosity * (gradient->velocity.x.z + gradient->velocity.z.x);
     tau.z.y = tau.y.z = viscosity * (gradient->velocity.y.z + gradient->velocity.z.y);
 
-    double factor = -viscosity * gamma / ((gamma - 1) * prandtl * sq(primitive->density));
-    Vector heat_flux =
-        vector_mul(factor, vector_sub(vector_mul(primitive->density, gradient->pressure),
-                                      vector_mul(primitive->pressure, gradient->density)));
+    double factor =
+        -viscosity * gamma / ((gamma - 1) * prandtl * sq(primitive->density));
+    Vector heat_flux = vector_mul(
+        factor, vector_sub(vector_mul(primitive->density, gradient->pressure),
+                           vector_mul(primitive->pressure, gradient->density)));
     Vector theta = vector_sub(matrix_vector(tau, primitive->velocity), heat_flux);
 
     flux->density = 0;

@@ -33,7 +33,8 @@ typedef struct {
 
 void mesh_reorder_nodes(Mesh *mesh, const int *map, int beg, int end)
 {
-    assert(mesh && is_valid(map, end - beg) && 0 <= beg && beg <= end && end <= mesh->nodes.num);
+    assert(mesh && is_valid(map, end - beg) && 0 <= beg && beg <= end &&
+           end <= mesh->nodes.num);
 
     int num_nodes = end - beg;
     Node *node = teal_calloc(num_nodes, sizeof(*node));
@@ -75,7 +76,8 @@ typedef struct {
 
 void mesh_reorder_cells(Mesh *mesh, const int *map, int beg, int end)
 {
-    assert(mesh && is_valid(map, end - beg) && 0 <= beg && beg <= end && end <= mesh->cells.num);
+    assert(mesh && is_valid(map, end - beg) && 0 <= beg && beg <= end &&
+           end <= mesh->cells.num);
 
     int num_cells = end - beg;
     Cell *cell = teal_calloc(num_cells, sizeof(*cell));
@@ -88,9 +90,11 @@ void mesh_reorder_cells(Mesh *mesh, const int *map, int beg, int end)
             cell[map[num]].node[cell[map[num]].num_nodes++] = mesh->cells.node.idx[j];
         }
         if (mesh->cells.cell.off && mesh->cells.cell.idx) {
-            for (int j = mesh->cells.cell.off[i]; j < mesh->cells.cell.off[i + 1]; j++) {
+            for (int j = mesh->cells.cell.off[i]; j < mesh->cells.cell.off[i + 1];
+                 j++) {
                 assert(cell[map[num]].num_cells < MAX_CELL_FACES);
-                cell[map[num]].cell[cell[map[num]].num_cells++] = mesh->cells.cell.idx[j];
+                cell[map[num]].cell[cell[map[num]].num_cells++] =
+                    mesh->cells.cell.idx[j];
             }
         }
         num += 1;

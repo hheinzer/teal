@@ -10,8 +10,8 @@ static double timestep(const void *primitive, const double *property, double vol
     return 1;
 }
 
-static void initial(void *primitive_, const double *property, Vector center, double time,
-                    const void *context)
+static void initial(void *primitive_, const double *property, Vector center,
+                    double time, const void *context)
 {
     Vector *velocity = primitive_;
     velocity->x = center.x;

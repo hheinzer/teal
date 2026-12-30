@@ -8,8 +8,10 @@ static void exact(void *primitive_, const double *property, Vector center, doubl
                   const void *context)
 {
     EulerPrimitive *primitive = primitive_;
-    EulerPrimitive left = {.density = 5.99924, .velocity = {.x = 19.5975}, .pressure = 460.894};
-    EulerPrimitive right = {.density = 5.99242, .velocity = {.x = -6.19633}, .pressure = 46.0950};
+    EulerPrimitive left = {
+        .density = 5.99924, .velocity = {.x = 19.5975}, .pressure = 460.894};
+    EulerPrimitive right = {
+        .density = 5.99242, .velocity = {.x = -6.19633}, .pressure = 46.0950};
     double gamma = property[EULER_HEAT_CAPACITY_RATIO];
     double loc = (center.x - 0.4) / time;
     *primitive = euler_riemann(left, right, gamma, loc);

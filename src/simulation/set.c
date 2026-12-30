@@ -43,7 +43,8 @@ static int component_index(const char *suffix, int dimension)
     return -1;
 }
 
-void simulation_set_termination(Simulation *sim, const char *condition, double threshold)
+void simulation_set_termination(Simulation *sim, const char *condition,
+                                double threshold)
 {
     assert(sim && condition && threshold > 0);
 
@@ -72,7 +73,8 @@ void simulation_set_termination(Simulation *sim, const char *condition, double t
     teal_error("invalid termination condition (%s)", condition);
 }
 
-void simulation_set_advance(Simulation *sim, const char *name, double courant, const void *context_)
+void simulation_set_advance(Simulation *sim, const char *name, double courant,
+                            const void *context_)
 {
     assert(sim && name && courant > 0);
 

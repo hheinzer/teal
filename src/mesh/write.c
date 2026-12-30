@@ -46,19 +46,25 @@ static unsigned char *compute_types(const Mesh *mesh, int num_cells)
     return type;
 }
 
-static void write_mesh_data_partitioned(const Mesh *mesh, int num_nodes, int num_cells, hid_t loc)
+static void write_mesh_data_partitioned(const Mesh *mesh, int num_nodes, int num_cells,
+                                        hid_t loc)
 {
     int num_indices = mesh->cells.node.off[num_cells];
 
-    h5io_dataset_write("NumberOfPoints", &(long){num_nodes}, 1, 1, H5T_NATIVE_LONG, loc);
+    h5io_dataset_write("NumberOfPoints", &(long){num_nodes}, 1, 1, H5T_NATIVE_LONG,
+                       loc);
     h5io_dataset_write("NumberOfCells", &(long){num_cells}, 1, 1, H5T_NATIVE_LONG, loc);
-    h5io_dataset_write("NumberOfConnectivityIds", &(long){num_indices}, 1, 1, H5T_NATIVE_LONG, loc);
+    h5io_dataset_write("NumberOfConnectivityIds", &(long){num_indices}, 1, 1,
+                       H5T_NATIVE_LONG, loc);
 
     unsigned char *type = compute_types(mesh, num_cells);
 
-    h5io_dataset_write("Points", mesh->nodes.coord, num_nodes, 3, H5T_NATIVE_DOUBLE, loc);
-    h5io_dataset_write("Offsets", mesh->cells.node.off, num_cells + 1, 1, H5T_NATIVE_INT, loc);
-    h5io_dataset_write("Connectivity", mesh->cells.node.idx, num_indices, 1, H5T_NATIVE_INT, loc);
+    h5io_dataset_write("Points", mesh->nodes.coord, num_nodes, 3, H5T_NATIVE_DOUBLE,
+                       loc);
+    h5io_dataset_write("Offsets", mesh->cells.node.off, num_cells + 1, 1,
+                       H5T_NATIVE_INT, loc);
+    h5io_dataset_write("Connectivity", mesh->cells.node.idx, num_indices, 1,
+                       H5T_NATIVE_INT, loc);
     h5io_dataset_write("Types", type, num_cells, 1, H5T_NATIVE_UCHAR, loc);
 
     teal_free(type);
@@ -102,14 +108,17 @@ static void write_mesh_data(const Mesh *mesh, int num_nodes, int num_cells, hid_
 
     h5io_dataset_write("NumberOfPoints", &tot_nodes, root, 1, H5T_NATIVE_LONG, loc);
     h5io_dataset_write("NumberOfCells", &tot_cells, root, 1, H5T_NATIVE_LONG, loc);
-    h5io_dataset_write("NumberOfConnectivityIds", &tot_indices, root, 1, H5T_NATIVE_LONG, loc);
+    h5io_dataset_write("NumberOfConnectivityIds", &tot_indices, root, 1,
+                       H5T_NATIVE_LONG, loc);
 
     int *offset = compute_offsets(mesh, num_cells, num_indices);
     int *index = compute_indices(mesh, num_indices);
     unsigned char *type = compute_types(mesh, num_cells);
 
-    h5io_dataset_write("Points", mesh->nodes.coord, num_nodes, 3, H5T_NATIVE_DOUBLE, loc);
-    h5io_dataset_write("Offsets", &offset[!root], num_cells + root, 1, H5T_NATIVE_INT, loc);
+    h5io_dataset_write("Points", mesh->nodes.coord, num_nodes, 3, H5T_NATIVE_DOUBLE,
+                       loc);
+    h5io_dataset_write("Offsets", &offset[!root], num_cells + root, 1, H5T_NATIVE_INT,
+                       loc);
     h5io_dataset_write("Connectivity", index, num_indices, 1, H5T_NATIVE_INT, loc);
     h5io_dataset_write("Types", type, num_cells, 1, H5T_NATIVE_UCHAR, loc);
 
@@ -173,8 +182,10 @@ static void write_cell_data(const Mesh *mesh, int num_cells, hid_t loc)
     h5io_dataset_write("vtkGhostType", ghost, num_cells, 1, H5T_NATIVE_UCHAR, group);
     h5io_dataset_write("entity", entity, num_cells, 1, H5T_NATIVE_INT, group);
     h5io_dataset_write("rank", rank, num_cells, 1, H5T_NATIVE_INT, group);
-    h5io_dataset_write("volume", mesh->cells.volume, num_cells, 1, H5T_NATIVE_DOUBLE, group);
-    h5io_dataset_write("center", mesh->cells.center, num_cells, 3, H5T_NATIVE_DOUBLE, group);
+    h5io_dataset_write("volume", mesh->cells.volume, num_cells, 1, H5T_NATIVE_DOUBLE,
+                       group);
+    h5io_dataset_write("center", mesh->cells.center, num_cells, 3, H5T_NATIVE_DOUBLE,
+                       group);
     h5io_group_close(group);
 
     teal_free(ghost);

@@ -3,8 +3,8 @@
 #include "euler.h"
 #include "navierstokes.h"
 
-static void adiabatic_wall(void *outer_, const void *inner_, const double *property, Matrix basis,
-                           const void *context)
+static void adiabatic_wall(void *outer_, const void *inner_, const double *property,
+                           Matrix basis, const void *context)
 {
     (void)property;
     (void)context;

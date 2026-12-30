@@ -10,8 +10,8 @@ static double timestep(const void *primitive, const double *property, double vol
     return 1;
 }
 
-static void compute(void *primitive_, const double *property, Vector center, double time,
-                    const void *context)
+static void compute(void *primitive_, const double *property, Vector center,
+                    double time, const void *context)
 {
     double fac = 2 * M_PI;
     Vector *velocity = primitive_;

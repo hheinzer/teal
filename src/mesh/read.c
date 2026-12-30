@@ -8,7 +8,8 @@
 #include "teal.h"
 #include "utils.h"
 
-static long *collect_adjncys(const Dual *dual, const long *part, const Grid *grid, int *num_adjncys)
+static long *collect_adjncys(const Dual *dual, const long *part, const Grid *grid,
+                             int *num_adjncys)
 {
     int *num_send = teal_calloc(sync.size, sizeof(*num_send));
     for (int i = 0; i < grid->cells.off_periodic; i++) {
@@ -46,8 +47,8 @@ static long *collect_adjncys(const Dual *dual, const long *part, const Grid *gri
 
     int tot_recv = off_recv[sync.size];
     long *recv = teal_calloc(tot_recv, sizeof(*recv));
-    MPI_Alltoallv(send, num_send, off_send, MPI_LONG, recv, num_recv, off_recv, MPI_LONG,
-                  sync.comm);
+    MPI_Alltoallv(send, num_send, off_send, MPI_LONG, recv, num_recv, off_recv,
+                  MPI_LONG, sync.comm);
 
     *num_adjncys = unique(recv, tot_recv, sizeof(*recv), compare_long);
 
@@ -60,7 +61,8 @@ static long *collect_adjncys(const Dual *dual, const long *part, const Grid *gri
     return recv;
 }
 
-static long *collect_parts(const long *adjncy, const Dual *dual, const long *part, int num_adjncys)
+static long *collect_parts(const long *adjncy, const Dual *dual, const long *part,
+                           int num_adjncys)
 {
     long num_send = dual->dist[sync.rank + 1] - dual->dist[sync.rank];
     assert(0 <= num_send && num_send <= INT_MAX);
@@ -106,8 +108,9 @@ static void decompose_comm(const Dual *dual, const long *part_, const Grid *grid
 
     int reorder = 1;  // WARN: I have not found a cluster yet which actually does this
     MPI_Comm comm;
-    int ret = MPI_Dist_graph_create_adjacent(sync.comm, degree, rank, weight, degree, rank, weight,
-                                             MPI_INFO_NULL, reorder, &comm);
+    int ret =
+        MPI_Dist_graph_create_adjacent(sync.comm, degree, rank, weight, degree, rank,
+                                       weight, MPI_INFO_NULL, reorder, &comm);
     if (ret != MPI_SUCCESS) {
         teal_error("MPI_Dist_graph_create_adjacent failed (%d)", ret);
     }
@@ -132,8 +135,9 @@ static MPI_Datatype datatype_cell(void)
 {
     MPI_Datatype datatype;
     int len[5] = {1, 1, 1, 1, MAX_CELL_NODES};
-    MPI_Aint off[5] = {offsetof(Cell, entity), offsetof(Cell, rank), offsetof(Cell, idx),
-                       offsetof(Cell, num_nodes), offsetof(Cell, node)};
+    MPI_Aint off[5] = {offsetof(Cell, entity), offsetof(Cell, rank),
+                       offsetof(Cell, idx), offsetof(Cell, num_nodes),
+                       offsetof(Cell, node)};
     MPI_Datatype type[5] = {MPI_INT, MPI_INT, MPI_INT, MPI_INT, MPI_LONG};
     MPI_Type_create_struct(5, len, off, type, &datatype);
     return sync_resized(datatype, sizeof(Cell));
@@ -166,11 +170,13 @@ static void redistribute_cells(Grid *grid, const long *part)
 
     Cell *send = teal_calloc(grid->cells.off_periodic, sizeof(*send));
     for (int i = 0; i < grid->entities.num; i++) {
-        for (int j = grid->entities.cell_off[i]; j < grid->entities.cell_off[i + 1]; j++) {
+        for (int j = grid->entities.cell_off[i]; j < grid->entities.cell_off[i + 1];
+             j++) {
             Cell *cell = &send[cur_send[part[j]]++];
             cell->entity = i;
             cell->num_nodes = 0;
-            for (long k = grid->cells.node_off[j]; k < grid->cells.node_off[j + 1]; k++) {
+            for (long k = grid->cells.node_off[j]; k < grid->cells.node_off[j + 1];
+                 k++) {
                 assert(cell->num_nodes < MAX_CELL_NODES);
                 cell->node[cell->num_nodes++] = grid->cells.node_idx[k];
             }
@@ -192,7 +198,8 @@ static void redistribute_cells(Grid *grid, const long *part)
     Cell *recv = teal_calloc(tot_recv, sizeof(*recv));
 
     MPI_Datatype type = datatype_cell();
-    MPI_Alltoallv(send, num_send, off_send, type, recv, num_recv, off_recv, type, sync.comm);
+    MPI_Alltoallv(send, num_send, off_send, type, recv, num_recv, off_recv, type,
+                  sync.comm);
     MPI_Type_free(&type);
 
     sort(recv, tot_recv, sizeof(*recv), compare_cell);
@@ -264,7 +271,8 @@ static void redistribute_nodes(Grid *grid, int dst)
     sync_exchange(&grid->nodes.num, &num_nodes, 1, 1, dst, src, MPI_INT, 1);
 
     Vector *coord = teal_calloc(num_nodes, sizeof(*coord));
-    sync_exchange(grid->nodes.coord, coord, grid->nodes.num, num_nodes, dst, src, MPI_DOUBLE, 3);
+    sync_exchange(grid->nodes.coord, coord, grid->nodes.num, num_nodes, dst, src,
+                  MPI_DOUBLE, 3);
 
     teal_free(grid->nodes.coord);
 
@@ -295,10 +303,12 @@ static void reorder_periodic_cells(Grid *grid, const Cell *recv, int num_periodi
 {
     int num = 0;
     for (int i = grid->entities.off_boundary; i < grid->entities.num; i++) {
-        for (int j = grid->entities.cell_off[i]; j < grid->entities.cell_off[i + 1]; j++) {
+        for (int j = grid->entities.cell_off[i]; j < grid->entities.cell_off[i + 1];
+             j++) {
             grid->cells.node_off[j + 1] = grid->cells.node_off[j];
             for (int k = 0; k < recv[num].num_nodes; k++) {
-                assert(grid->cells.node_off[j + 1] - grid->cells.node_off[j] < MAX_CELL_NODES);
+                assert(grid->cells.node_off[j + 1] - grid->cells.node_off[j] <
+                       MAX_CELL_NODES);
                 grid->cells.node_idx[grid->cells.node_off[j + 1]++] = recv[num].node[k];
             }
             num += 1;
@@ -307,7 +317,8 @@ static void reorder_periodic_cells(Grid *grid, const Cell *recv, int num_periodi
     assert(num == num_periodic);
 }
 
-static void create_periodic_graph(Mesh *mesh, const Grid *grid, const Cell *recv, int num_periodic)
+static void create_periodic_graph(Mesh *mesh, const Grid *grid, const Cell *recv,
+                                  int num_periodic)
 {
     int num_neighbors = 1;
     for (int i = 1; i < num_periodic; i++) {
@@ -385,10 +396,12 @@ static void collect_periodic(Mesh *mesh, Grid *grid)
 
     int num = 0;
     for (int i = grid->entities.off_boundary; i < grid->entities.num; i++) {
-        for (int j = grid->entities.cell_off[i]; j < grid->entities.cell_off[i + 1]; j++) {
+        for (int j = grid->entities.cell_off[i]; j < grid->entities.cell_off[i + 1];
+             j++) {
             assert(dual->xadj[j + 1] - dual->xadj[j] == 2);
             long adjncy = dual->adjncy[dual->xadj[j] + 1];
-            int rank = digitize(&adjncy, dual->dist, sync.size, sizeof(*dual->dist), compare_long);
+            int rank = digitize(&adjncy, dual->dist, sync.size, sizeof(*dual->dist),
+                                compare_long);
             assert(0 <= rank && rank < sync.size);
             long idx = adjncy - dual->dist[rank];
             assert(idx <= INT_MAX);
@@ -396,7 +409,8 @@ static void collect_periodic(Mesh *mesh, Grid *grid)
             recv[num].rank = rank;
             recv[num].idx = (int)idx;
             recv[num].num_nodes = 0;
-            for (long k = grid->cells.node_off[j]; k < grid->cells.node_off[j + 1]; k++) {
+            for (long k = grid->cells.node_off[j]; k < grid->cells.node_off[j + 1];
+                 k++) {
                 assert(recv[num].num_nodes < MAX_CELL_NODES);
                 recv[num].node[recv[num].num_nodes++] = grid->cells.node_idx[k];
             }
@@ -426,14 +440,16 @@ static void append_neighbor_cells(Grid *grid, const Cell *recv, int tot_recv)
     int num_cells = grid->cells.off_periodic + tot_recv;
     int max_indices = num_cells * MAX_CELL_NODES;
 
-    long *node_off = teal_realloc(grid->cells.node_off, num_cells + 1, sizeof(*node_off));
+    long *node_off =
+        teal_realloc(grid->cells.node_off, num_cells + 1, sizeof(*node_off));
     long *node_idx = teal_realloc(grid->cells.node_idx, max_indices, sizeof(*node_idx));
 
     int num = grid->cells.off_periodic;
     for (int i = 0; i < tot_recv; i++) {
         node_off[num + 1] = node_off[num];
         for (int j = 0; j < recv[i].num_nodes; j++) {
-            if (search(&recv[i].node[j], inner, num_inner, sizeof(*inner), compare_long)) {
+            if (search(&recv[i].node[j], inner, num_inner, sizeof(*inner),
+                       compare_long)) {
                 assert(node_off[num + 1] - node_off[num] < MAX_CELL_NODES);
                 node_idx[node_off[num + 1]++] = recv[i].node[j];
             }
@@ -453,7 +469,8 @@ static void append_neighbor_cells(Grid *grid, const Cell *recv, int tot_recv)
 }
 
 static void append_neighbor_graph(Mesh *mesh, const int *num_recv, const int *num_send,
-                                  const int *off_send, const int *idx_send, const Grid *grid)
+                                  const int *off_send, const int *idx_send,
+                                  const Grid *grid)
 {
     int num_neighbors = mesh->neighbors.num;
     for (int i = 0; i < sync.size; i++) {
@@ -467,9 +484,12 @@ static void append_neighbor_graph(Mesh *mesh, const int *num_recv, const int *nu
 
     int (*tag)[2] = teal_realloc(mesh->neighbors.tag, num_neighbors, sizeof(*tag));
     int *rank = teal_realloc(mesh->neighbors.rank, num_neighbors, sizeof(*rank));
-    int *recv_off = teal_realloc(mesh->neighbors.recv_off, num_neighbors + 1, sizeof(*recv_off));
-    int *send_off = teal_realloc(mesh->neighbors.send.off, num_neighbors + 1, sizeof(*send_off));
-    int *send_idx = teal_realloc(mesh->neighbors.send.idx, num_indices, sizeof(*send_idx));
+    int *recv_off =
+        teal_realloc(mesh->neighbors.recv_off, num_neighbors + 1, sizeof(*recv_off));
+    int *send_off =
+        teal_realloc(mesh->neighbors.send.off, num_neighbors + 1, sizeof(*send_off));
+    int *send_idx =
+        teal_realloc(mesh->neighbors.send.idx, num_indices, sizeof(*send_idx));
 
     recv_off[mesh->neighbors.num] = grid->cells.off_periodic;
     send_off[mesh->neighbors.num] = num_periodic;
@@ -518,7 +538,8 @@ static void create_neighbors(Mesh *mesh, Grid *grid)
 
     int num = 0;
     while (num < num_adjncys) {
-        int rank = digitize(&adjncy[num], dual->dist, sync.size, sizeof(*dual->dist), compare_long);
+        int rank = digitize(&adjncy[num], dual->dist, sync.size, sizeof(*dual->dist),
+                            compare_long);
         long beg_inner = dual->dist[rank];
         long end_inner = dual->dist[rank] + num_inner[rank];
         if (rank == sync.rank || adjncy[num] < beg_inner || end_inner <= adjncy[num]) {
@@ -532,7 +553,8 @@ static void create_neighbors(Mesh *mesh, Grid *grid)
 
     int *rank = teal_calloc(num_adjncys, sizeof(*rank));
     for (int i = 0; i < num_adjncys; i++) {
-        rank[i] = digitize(&adjncy[i], dual->dist, sync.size, sizeof(*dual->dist), compare_long);
+        rank[i] = digitize(&adjncy[i], dual->dist, sync.size, sizeof(*dual->dist),
+                           compare_long);
         assert(0 <= rank[i] && rank[i] < sync.size);
     }
 
@@ -569,14 +591,15 @@ static void create_neighbors(Mesh *mesh, Grid *grid)
 
     int tot_send = off_send[sync.size];
     int *idx_send = teal_calloc(tot_send, sizeof(*idx_send));
-    MPI_Alltoallv(idx_recv, num_recv, off_recv, MPI_INT, idx_send, num_send, off_send, MPI_INT,
-                  sync.comm);
+    MPI_Alltoallv(idx_recv, num_recv, off_recv, MPI_INT, idx_send, num_send, off_send,
+                  MPI_INT, sync.comm);
 
     Cell *send = teal_calloc(tot_send, sizeof(*send));
     for (int i = 0; i < tot_send; i++) {
         int idx = idx_send[i];
         send[i].num_nodes = 0;
-        for (long j = grid->cells.node_off[idx]; j < grid->cells.node_off[idx + 1]; j++) {
+        for (long j = grid->cells.node_off[idx]; j < grid->cells.node_off[idx + 1];
+             j++) {
             assert(send[i].num_nodes < MAX_CELL_NODES);
             send[i].node[send[i].num_nodes++] = grid->cells.node_idx[j];
         }
@@ -586,7 +609,8 @@ static void create_neighbors(Mesh *mesh, Grid *grid)
     Cell *recv = teal_calloc(tot_recv, sizeof(*recv));
 
     MPI_Datatype type = datatype_cell();
-    MPI_Alltoallv(send, num_send, off_send, type, recv, num_recv, off_recv, type, sync.comm);
+    MPI_Alltoallv(send, num_send, off_send, type, recv, num_recv, off_recv, type,
+                  sync.comm);
     MPI_Type_free(&type);
 
     append_neighbor_cells(grid, recv, tot_recv);
@@ -659,7 +683,8 @@ static int compare_map(const void *lhs_, const void *rhs_)
     return (lhs->old > rhs->old) - (lhs->old < rhs->old);
 }
 
-static void propagate_indices(Node *node, const Map *map, int num_nodes, int num_inner, int cap)
+static void propagate_indices(Node *node, const Map *map, int num_nodes, int num_inner,
+                              int cap)
 {
     MPI_Datatype type = datatype_node();
     int num = num_nodes;
@@ -692,10 +717,12 @@ static long *collect_tags(const Node *node, int num_nodes)
     return tag;
 }
 
-static Vector *collect_coords(const Grid *grid, const Map *map, const long *node_idx, int num_nodes)
+static Vector *collect_coords(const Grid *grid, const Map *map, const long *node_idx,
+                              int num_nodes)
 {
     Vector *coord = teal_calloc(num_nodes, sizeof(*coord));
-    sync_collect(grid->nodes.coord, coord, node_idx, grid->nodes.num, num_nodes, MPI_DOUBLE, 3);
+    sync_collect(grid->nodes.coord, coord, node_idx, grid->nodes.num, num_nodes,
+                 MPI_DOUBLE, 3);
 
     Vector *sorted = teal_calloc(num_nodes, sizeof(*grid->nodes.coord));
     for (int i = 0; i < num_nodes; i++) {

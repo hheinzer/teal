@@ -266,8 +266,8 @@ static void hit_push(Hit *hit, int *num, int cap, int idx, double dist2)
     }
 }
 
-static void nearest_r(const Kdtree *self, const Node *node, Vector point, Hit *hit, int *num,
-                      int cap)
+static void nearest_r(const Kdtree *self, const Node *node, Vector point, Hit *hit,
+                      int *num, int cap)
 {
     if (!node->left) {
         for (int i = node->beg; i < node->end; i++) {

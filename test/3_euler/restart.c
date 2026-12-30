@@ -8,8 +8,8 @@
 #include "teal.h"
 #include "utils.h"
 
-static void initial(void *primitive_, const double *property, Vector center, double time,
-                    const void *context)
+static void initial(void *primitive_, const double *property, Vector center,
+                    double time, const void *context)
 {
     EulerPrimitive *primitive = primitive_;
     primitive->density = 1.4 + (0.2 * sin(2 * M_PI * center.x));

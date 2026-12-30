@@ -18,11 +18,13 @@ static void exact(void *primitive_, const double *property, Vector center, doubl
     double dx = wrap(center.x - (velocity.x * time), 0, 10) - position.x;
     double dy = wrap(center.y - (velocity.y * time), 0, 10) - position.y;
     double r2 = (dx * dx) + (dy * dy);
-    primitive->density =
-        pow(1 - ((gamma - 1) * sq(vortex_strength) / (8 * gamma * sq(M_PI)) * exp(1 - r2)),
-            1 / (gamma - 1));
-    primitive->velocity.x = velocity.x - (vortex_strength / (2 * M_PI) * exp((1 - r2) / 2) * dy);
-    primitive->velocity.y = velocity.y + (vortex_strength / (2 * M_PI) * exp((1 - r2) / 2) * dx);
+    primitive->density = pow(
+        1 - ((gamma - 1) * sq(vortex_strength) / (8 * gamma * sq(M_PI)) * exp(1 - r2)),
+        1 / (gamma - 1));
+    primitive->velocity.x =
+        velocity.x - (vortex_strength / (2 * M_PI) * exp((1 - r2) / 2) * dy);
+    primitive->velocity.y =
+        velocity.y + (vortex_strength / (2 * M_PI) * exp((1 - r2) / 2) * dx);
     primitive->velocity.z = 0;
     primitive->pressure = pow(primitive->density, gamma);
 }

@@ -174,8 +174,8 @@ static int refill(Buffer *buffer)
     }
 
     MPI_Status status;
-    MPI_File_read_at(buffer->file, buffer->offset + used, buffer->end, available, MPI_CHAR,
-                     &status);
+    MPI_File_read_at(buffer->file, buffer->offset + used, buffer->end, available,
+                     MPI_CHAR, &status);
 
     int count = 0;
     MPI_Get_count(&status, MPI_CHAR, &count);
@@ -237,7 +237,8 @@ static char *next_token(Buffer *buffer)
     }
 }
 
-static long long str_to_signed(const char *token, char **end, long long min, long long max)
+static long long str_to_signed(const char *token, char **end, long long min,
+                               long long max)
 {
     long long val = strtoll(token, end, 10);
     if (val < min || max < val) {
@@ -246,7 +247,8 @@ static long long str_to_signed(const char *token, char **end, long long min, lon
     return val;
 }
 
-static unsigned long long str_to_unsigned(const char *token, char **end, unsigned long long max)
+static unsigned long long str_to_unsigned(const char *token, char **end,
+                                          unsigned long long max)
 {
     unsigned long long val = strtoull(token, end, 10);
     if (max < val) {
@@ -263,13 +265,16 @@ static void convert(const char *token, void *buf, int idx, MPI_Datatype type)
         ((int8_t *)buf)[idx] = (int8_t)str_to_signed(token, &end, INT8_MIN, INT8_MAX);
     }
     else if (type == MPI_INT16_T) {
-        ((int16_t *)buf)[idx] = (int16_t)str_to_signed(token, &end, INT16_MIN, INT16_MAX);
+        ((int16_t *)buf)[idx] =
+            (int16_t)str_to_signed(token, &end, INT16_MIN, INT16_MAX);
     }
     else if (type == MPI_INT32_T) {
-        ((int32_t *)buf)[idx] = (int32_t)str_to_signed(token, &end, INT32_MIN, INT32_MAX);
+        ((int32_t *)buf)[idx] =
+            (int32_t)str_to_signed(token, &end, INT32_MIN, INT32_MAX);
     }
     else if (type == MPI_INT64_T) {
-        ((int64_t *)buf)[idx] = (int64_t)str_to_signed(token, &end, INT64_MIN, INT64_MAX);
+        ((int64_t *)buf)[idx] =
+            (int64_t)str_to_signed(token, &end, INT64_MIN, INT64_MAX);
     }
     else if (type == MPI_UINT8_T) {
         ((uint8_t *)buf)[idx] = (uint8_t)str_to_unsigned(token, &end, UINT8_MAX);

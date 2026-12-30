@@ -3,8 +3,8 @@
 #include "equations.h"
 
 // Advance the solution by one time step; returns the step size taken.
-typedef double Advance(const Equations *eqns, double *time, void *residual, double max_step,
-                       double courant, const void *context);
+typedef double Advance(const Equations *eqns, double *time, void *residual,
+                       double max_step, double courant, const void *context);
 
 typedef struct {
     double max;
@@ -64,11 +64,14 @@ void simulation_set_max_iter(Simulation *sim, int iter);
 // Set the output interval in time steps.
 void simulation_set_out_iter(Simulation *sim, int iter);
 
-// Set a convergence threshold for a residual by name, e.g. "density", "momentum-x", or "maximum".
-void simulation_set_termination(Simulation *sim, const char *condition, double threshold);
+// Set a convergence threshold for a residual by name, e.g. "density", "momentum-x", or
+// "maximum".
+void simulation_set_termination(Simulation *sim, const char *condition,
+                                double threshold);
 
 // Select the time advancement scheme by name with a Courant number.
-void simulation_set_advance(Simulation *sim, const char *name, double courant, const void *context);
+void simulation_set_advance(Simulation *sim, const char *name, double courant,
+                            const void *context);
 
 // Print a summary of the simulation configuration.
 void simulation_summary(const Simulation *sim);

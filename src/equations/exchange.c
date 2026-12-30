@@ -28,8 +28,10 @@ Exchange equations_exchange(const Equations *eqns, void *buf_, int len)
     for (int i = 0; i < num; i++) {
         int num_recv = recv_off[i + 1] - recv_off[i];
         int num_send = send_off[i + 1] - send_off[i];
-        sync_irecv(&req_recv[i], buf[recv_off[i]], num_recv, rank[i], tag[i][0], MPI_DOUBLE, len);
-        sync_isend(&req_send[i], send[send_off[i]], num_send, rank[i], tag[i][1], MPI_DOUBLE, len);
+        sync_irecv(&req_recv[i], buf[recv_off[i]], num_recv, rank[i], tag[i][0],
+                   MPI_DOUBLE, len);
+        sync_isend(&req_send[i], send[send_off[i]], num_send, rank[i], tag[i][1],
+                   MPI_DOUBLE, len);
     }
 
     return (Exchange){send, req_recv, req_send};

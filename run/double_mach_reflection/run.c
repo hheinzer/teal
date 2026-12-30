@@ -7,8 +7,8 @@ static const EulerPrimitive downstream = {
     .density = 8, .velocity = {.x = 7.1447096, .y = -4.125}, .pressure = 116.5};
 static const double alpha = 30 * M_PI / 180, shift = 1.0 / 6, Wx = 8.660254, Wy = -5;
 
-static void initial(void *primitive_, const double *property, Vector center, double time,
-                    const void *context)
+static void initial(void *primitive_, const double *property, Vector center,
+                    double time, const void *context)
 {
     EulerPrimitive *primitive = primitive_;
     double angle = atan2(center.x - shift - (Wx * time), center.y - (Wy * time));

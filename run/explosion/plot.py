@@ -35,7 +35,9 @@ CASES = [
 
 def ensure_solution(case):
     if not os.path.isfile(case["file"]):
-        subprocess.run(["mpirun", "-n", "6", case["exe"], "-q", *case["args"]], check=True)
+        subprocess.run(
+            ["mpirun", "-n", "6", case["exe"], "-q", *case["args"]], check=True
+        )
     return case["file"]
 
 
@@ -46,7 +48,7 @@ def sample_solution(case):
     gamma = mesh.field_data["heat capacity ratio"][0]
 
     def energy(density, velocity, pressure):
-        return pressure / (gamma - 1) + 0.5 * density * np.sum(velocity ** 2, axis=1)
+        return pressure / (gamma - 1) + 0.5 * density * np.sum(velocity**2, axis=1)
 
     mesh["energy"] = energy(mesh["density"], mesh["velocity"], mesh["pressure"])
 

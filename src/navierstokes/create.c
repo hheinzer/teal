@@ -4,8 +4,8 @@
 #include "euler.h"
 #include "navierstokes.h"
 
-double navierstokes_timestep(const void *primitive_, const double *property, double volume,
-                             Vector projection)
+double navierstokes_timestep(const void *primitive_, const double *property,
+                             double volume, Vector projection)
 {
     const NavierStokesPrimitive *primitive = primitive_;
     double gamma = property[NAVIERSTOKES_HEAT_CAPACITY_RATIO];
@@ -39,7 +39,8 @@ Equations *navierstokes_create(const Mesh *mesh)
     const char *conserved[] = {"density", "momentum", "energy"};
     equations_create_conserved(eqns, conserved, (int[]){1, 3, 1}, euler_conserved, 3);
 
-    const char *property[] = {"heat capacity ratio", "dynamic viscosity", "prandtl number"};
+    const char *property[] = {"heat capacity ratio", "dynamic viscosity",
+                              "prandtl number"};
     equations_create_properties(eqns, property, (double[]){1.4, 0, 0.71}, 3);
 
     equations_set_space_order(eqns, 2);

@@ -5,8 +5,8 @@
 #include "sync.h"
 #include "teal.h"
 
-void equations_average(const Equations *eqns, const char *entity, const void *primitive_,
-                       void *average_)
+void equations_average(const Equations *eqns, const char *entity,
+                       const void *primitive_, void *average_)
 {
     assert(eqns && entity);
 

@@ -7,16 +7,16 @@
 
 static const double mach = 0.1, reynolds = 1600;
 
-static void initial(void *primitive_, const double *property, Vector center, double time,
-                    const void *context)
+static void initial(void *primitive_, const double *property, Vector center,
+                    double time, const void *context)
 {
     NavierStokesPrimitive *primitive = primitive_;
     double gamma = property[NAVIERSTOKES_HEAT_CAPACITY_RATIO];
     double pressure0 = 1 / (gamma * sq(mach));
     primitive->velocity.x = sin(center.x) * cos(center.y) * cos(center.z);
     primitive->velocity.y = -cos(center.x) * sin(center.y) * cos(center.z);
-    primitive->pressure =
-        pressure0 + ((cos(2 * center.x) + cos(2 * center.y)) * (cos(2 * center.z) + 2) / 16);
+    primitive->pressure = pressure0 + ((cos(2 * center.x) + cos(2 * center.y)) *
+                                       (cos(2 * center.z) + 2) / 16);
     primitive->density = primitive->pressure / pressure0;
 }
 
