@@ -63,7 +63,10 @@ static int compute_dims(int *dims, Triple num_cells)
                 best_score = score;
             }
         }
-        assert(best_axis != -1);
+        if (best_axis == -1) {
+            teal_error("distributing %ld x %ld x %ld cells over %d ranks is not supported",
+                       count[0], count[1], count[2], sync.size);
+        }
 
         dims[best_axis] *= factor;
         prime /= factor;
