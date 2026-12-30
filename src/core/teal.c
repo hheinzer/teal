@@ -140,7 +140,8 @@ void teal_error(const char *fmt, ...)
     println(stderr, "ERROR", fmt, args);
     va_end(args);
 
-    teal_exit(EXIT_FAILURE);
+    MPI_Abort(sync.comm, EXIT_FAILURE);
+    exit(EXIT_FAILURE);
 }
 
 typedef struct {

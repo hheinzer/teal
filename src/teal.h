@@ -26,7 +26,7 @@ void teal_print(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 // Print a formatted message from any rank to `stdout`.
 void teal_verbose(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 
-// Print a formatted message from any rank to `stderr` and exit teal.
+// Print a formatted message from any rank to `stderr` and abort teal on all ranks.
 void teal_error(const char *fmt, ...) __attribute__((format(printf, 1, 2), noreturn));
 
 // Allocate `num * size` bytes and zero-initialize.
