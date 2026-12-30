@@ -26,16 +26,20 @@ def main():
         alpha = file["alpha"][0]
         center = file["center"][...]
         pressure_c = file["pressure_c"][...]
+        friction_c = file["friction_c"][...]
         lift_c = file["lift_c"][0]
         drag_c = file["drag_c"][0]
 
     order = get_order(center)
-    center, pressure_c = center[order], pressure_c[order]
+    center, pressure_c, friction_c = center[order], pressure_c[order], friction_c[order]
+    friction_c = np.sign(friction_c[:, 0]) * np.linalg.norm(friction_c, axis=1)
 
-    fig, ax = plt.subplots(nrows=2, height_ratios=(3, 1), layout="constrained")
+    has_friction = np.any(friction_c)
+    ratios = (3, 2, 1) if has_friction else (3, 1)
+    fig, ax = plt.subplots(len(ratios), height_ratios=ratios, layout="constrained")
 
     ax[0].plot(center[:, 0], pressure_c, label="teal")
-    ax[1].plot(center[:, 0], center[:, 1])
+    ax[-1].plot(center[:, 0], center[:, 1])
 
     for ref in args.refs:
         label = ref.split("_")[-1].split(".")[0]
@@ -47,11 +51,18 @@ def main():
 
     ax[0].set_xlabel("x-axis")
     ax[0].set_ylabel("pressure coefficient")
-    ax[0].set_title(f"lift/drag coefficient = {lift_c:.4f} / {drag_c:.4f} (alpha = {alpha:.1f}°)")
+    ax[0].set_title(
+        f"lift/drag coefficient = {lift_c:.4f} / {drag_c:.4f} (alpha = {alpha:.1f}°)"
+    )
+
+    if has_friction:
+        ax[1].plot(center[:, 0], friction_c)
+        ax[1].set_xlabel("x-axis")
+        ax[1].set_ylabel("friction coefficient")
 
     ax[0].invert_yaxis()
-    ax[1].set_aspect("equal")
-    ax[1].set_axis_off()
+    ax[-1].set_aspect("equal")
+    ax[-1].set_axis_off()
 
     plt.savefig("bin/airfoil/airfoil.pdf", bbox_inches="tight")
 
