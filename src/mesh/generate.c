@@ -65,27 +65,29 @@ static void connect_cells(Mesh *mesh)
     METIS_Free(adjncy);
 }
 
-static void reorder_cells(Mesh *mesh)
+static void reorder_entity(Mesh *mesh, int index)
 {
-    int *map = teal_calloc(mesh->cells.num_inner, sizeof(*map));
-    int *degree = teal_calloc(mesh->cells.num_inner, sizeof(*degree));
+    int offset = mesh->entities.cell_off[index];
+    int num_inner = mesh->entities.cell_off[index + 1] - offset;
 
-    for (int i = 0; i < mesh->cells.num_inner; i++) {
+    int *map = teal_calloc(num_inner, sizeof(*map));
+    int *degree = teal_calloc(num_inner, sizeof(*degree));
+
+    for (int i = 0; i < num_inner; i++) {
         map[i] = -1;
-        degree[i] = mesh->cells.cell.off[i + 1] - mesh->cells.cell.off[i];
+        degree[i] = mesh->cells.cell.off[offset + i + 1] - mesh->cells.cell.off[offset + i];
     }
 
-    int *queue = teal_calloc(mesh->cells.num_inner, sizeof(*queue));
+    int *queue = teal_calloc(num_inner, sizeof(*queue));
 
-    assert(mesh->cells.num_inner > 0);
     int seed = 0;
 
     int num_components = 0;
     int num = 0;
-    while (num < mesh->cells.num_inner) {
+    while (num < num_inner) {
         num_components += 1;
         while (map[seed] != -1) {
-            seed = (seed + 1) % mesh->cells.num_inner;
+            seed = (seed + 1) % num_inner;
         }
         int beg = 0;
         int end = 0;
@@ -95,9 +97,10 @@ static void reorder_cells(Mesh *mesh)
             int cur = queue[beg++];
             int cell[MAX_CELL_FACES];
             int num_cells = 0;
-            for (int i = mesh->cells.cell.off[cur]; i < mesh->cells.cell.off[cur + 1]; i++) {
-                int idx = mesh->cells.cell.idx[i];
-                if (idx < mesh->cells.num_inner && map[idx] == -1) {
+            for (int i = mesh->cells.cell.off[offset + cur];
+                 i < mesh->cells.cell.off[offset + cur + 1]; i++) {
+                int idx = mesh->cells.cell.idx[i] - offset;
+                if (0 <= idx && idx < num_inner && map[idx] == -1) {
                     assert(num_cells < MAX_CELL_FACES);
                     cell[num_cells++] = idx;
                     map[idx] = -2;
@@ -119,17 +122,24 @@ static void reorder_cells(Mesh *mesh)
             }
         }
     }
-    assert(num == mesh->cells.num_inner);
+    assert(num == num_inner);
 
     if (num_components > 1) {
-        teal_verbose("disconnected domain (%d)", num_components);
+        teal_verbose("disconnected entity (%d)", num_components);
     }
 
-    mesh_reorder_cells(mesh, map, 0, mesh->cells.num_inner);
+    mesh_reorder_cells(mesh, map, offset, offset + num_inner);
 
     teal_free(map);
     teal_free(degree);
     teal_free(queue);
+}
+
+static void reorder_cells(Mesh *mesh)
+{
+    for (int i = 0; i < mesh->entities.num_inner; i++) {
+        reorder_entity(mesh, i);
+    }
 }
 
 static void collect_globals(Mesh *mesh, const int *map)
