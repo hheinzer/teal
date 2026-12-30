@@ -9,6 +9,12 @@
 
 static int compute_dims(int *dims, Triple num_cells)
 {
+    if ((num_cells.x <= 1 && num_cells.y > 1) ||
+        (num_cells.y <= 1 && num_cells.z > 1)) {
+        teal_error("directions with a single cell must come last (%d x %d x %d)",
+                   num_cells.x, num_cells.y, num_cells.z);
+    }
+
     long count[3] = {1, 1, 1};
     count[0] = (count[0] > num_cells.x) ? count[0] : num_cells.x;
     count[1] = (count[1] > num_cells.y) ? count[1] : num_cells.y;
