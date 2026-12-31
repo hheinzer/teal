@@ -14,7 +14,6 @@ int main(int argc, char **argv)
         .density = 1, .velocity = {.x = 1}, .pressure = 1 / (1.4 * sq(mach))};
 
     Equations *eqns = navierstokes_create(mesh);
-    equations_set_limiter(eqns, "venkatakrishnan", 1);
     equations_set_boundary_condition(eqns, "wall", "wall", 0, 0);
     equations_set_boundary_condition(eqns, "farfield", "farfield", 0, &farfield);
     equations_set_initial_condition(eqns, "domain", 0, &farfield);

@@ -19,7 +19,6 @@ int main(int argc, char **argv)
     };
 
     Equations *eqns = navierstokes_create(mesh);
-    equations_set_limiter(eqns, "venkatakrishnan", 1);
     equations_set_boundary_condition(eqns, "wing", "wall", 0, 0);
     equations_set_boundary_condition(eqns, "symmetry", "symmetry", 0, 0);
     equations_set_boundary_condition(eqns, "farfield", "farfield", 0, &farfield);
