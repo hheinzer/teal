@@ -2,7 +2,7 @@
 
 #include "navierstokes.h"
 
-static const double mach = 0.1, reynolds = 1000;
+static const double mach = 0.1, reynolds = 10000;
 
 int main(int argc, char **argv)
 {

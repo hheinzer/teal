@@ -22,7 +22,7 @@ def blasius(eta_max, n=2000, fpp0=0.332057336215):
 def main():
     fname = sorted(glob("bin/blasius/run_?????.hdf"))[-1]
     mesh = pv.read(fname)
-    mesh.cell_data.remove("vtkGhostType")
+    mesh = mesh.extract_cells(mesh["vtkGhostType"] == 0)
     mesh = mesh.clip(normal="y", origin=(0, 0.2, 0))
     mesh = mesh.slice(normal="z")
 
@@ -73,7 +73,7 @@ def main():
     ax[1].legend()
 
     fig.subplots_adjust(hspace=0.3)
-    plt.savefig("bin/blasius/blasius.pdf", bbox_inches="tight")
+    plt.savefig("run/blasius/blasius.svg", bbox_inches="tight")
 
 
 if __name__ == "__main__":
