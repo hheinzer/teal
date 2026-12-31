@@ -132,3 +132,10 @@ void simulation_set_advance(Simulation *sim, const char *name, double courant,
     }
     teal_error("invalid advance method (%s)", name);
 }
+
+void simulation_set_monitor(Simulation *sim, Monitor *monitor, int iter)
+{
+    assert(sim && monitor && iter > 0);
+    sim->monitor.method = monitor;
+    sim->monitor.iter = iter;
+}

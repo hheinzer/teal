@@ -2,9 +2,14 @@
 
 #include "equations.h"
 
+typedef struct Simulation Simulation;
+
 // Advance the solution by one time step; returns the step size taken.
 typedef double Advance(const Equations *eqns, double *time, void *residual,
                        double max_step, double courant, const void *context);
+
+// Evaluate the current solution during the simulation.
+typedef void Monitor(const Simulation *sim, double time);
 
 typedef struct {
     double max;
@@ -41,13 +46,19 @@ typedef struct {
 } SimulationAdvance;
 
 typedef struct {
+    Monitor *method;
+    int iter;
+} SimulationMonitor;
+
+struct Simulation {
     const Equations *eqns;
     String prefix;
     SimulationTime time;
     SimulationIter iter;
     SimulationTermination termination;
     SimulationAdvance advance;
-} Simulation;
+    SimulationMonitor monitor;
+};
 
 // Create a simulation driver bound to an equation system with an output file prefix.
 Simulation *simulation_create(const Equations *eqns, const char *prefix);
@@ -72,6 +83,9 @@ void simulation_set_termination(Simulation *sim, const char *condition,
 // Select the time advancement scheme by name with a Courant number.
 void simulation_set_advance(Simulation *sim, const char *name, double courant,
                             const void *context);
+
+// Call a monitor function at the start and then every `iter` time steps.
+void simulation_set_monitor(Simulation *sim, Monitor *monitor, int iter);
 
 // Print a summary of the simulation configuration.
 void simulation_summary(const Simulation *sim);

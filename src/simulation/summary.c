@@ -32,6 +32,10 @@ void simulation_summary(const Simulation *sim)
                    sim->termination.threshold);
     }
 
+    if (sim->monitor.method) {
+        teal_print("\t monitor iter     : %d", sim->monitor.iter);
+    }
+
     teal_print("\t advance method   : %s", sim->advance.name);
     teal_print("\t courant number   : %g", sim->advance.courant);
     if (sim->advance.method == lserk) {

@@ -43,6 +43,9 @@ double simulation_run(Simulation *sim)
     int variable = sim->termination.variable;
     double threshold = sim->termination.threshold;
 
+    Monitor *monitor = sim->monitor.method;
+    int monitor_iter = sim->monitor.iter;
+
     double time = 0;
     int index = teal_restart_index();
     if (teal.restart) {
@@ -54,6 +57,10 @@ double simulation_run(Simulation *sim)
         equations_write(eqns, prefix, time, index++);
     }
     out_time += time;
+
+    if (monitor) {
+        monitor(sim, time);
+    }
 
     double *residual = teal_calloc(stride, sizeof(*residual));
 
@@ -85,6 +92,10 @@ double simulation_run(Simulation *sim)
             if (residual[i] > max_residual) {
                 max_residual = residual[i];
             }
+        }
+
+        if (monitor && iter % monitor_iter == 0) {
+            monitor(sim, time);
         }
 
         if (condition[0]) {
