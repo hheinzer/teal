@@ -17,6 +17,7 @@ The reference is the pressure that Schmitt and Charpin measured in seven section
 The case takes about two hours on 64 cores:
 
 ```bash
+make run/transonic_wing/mesh.msh
 mpirun -n 64 bin/transonic_wing/run
 python run/transonic_wing/plot.py
 ```

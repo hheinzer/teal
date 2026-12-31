@@ -10,6 +10,7 @@ The reference is the incompressible solution of Ghia, Ghia, and Shin (_Journal o
 - Mach 0.1, Reynolds number 100 based on the lid velocity and the side length
 - 100 x 100 cells, refined towards the walls
 - Moving wall at the top as a custom boundary condition, adiabatic walls at all other sides
+- Venkatakrishnan limiter
 - Implicit Euler for 10000 iterations
 
 ## Run

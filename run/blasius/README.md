@@ -10,6 +10,7 @@ Without a pressure gradient, all velocity profiles collapse onto a single curve,
 - 75 x 75 cells, refined towards the plate and its leading edge
 - Uniform inflow on the left, pressure outflow on the right and at the top
 - Slip wall in front of the plate, adiabatic wall on the plate
+- Venkatakrishnan limiter
 - Implicit Euler until the residual of the x-momentum drops below 1e-5
 
 ## Run

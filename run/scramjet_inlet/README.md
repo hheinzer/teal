@@ -15,6 +15,7 @@ The first shocks do not interact with each other, and are given exactly by the o
 ## Run
 
 ```bash
+make run/scramjet_inlet/mesh.msh
 mpirun -n 4 bin/scramjet_inlet/run
 python run/scramjet_inlet/plot.py
 ```

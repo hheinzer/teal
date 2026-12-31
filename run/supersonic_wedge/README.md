@@ -16,6 +16,7 @@ The pressure is constant on each of the three sides, and is given exactly by the
 ## Run
 
 ```bash
+make run/supersonic_wedge/mesh.msh
 mpirun -n 4 bin/supersonic_wedge/run
 python run/supersonic_wedge/plot.py
 ```
