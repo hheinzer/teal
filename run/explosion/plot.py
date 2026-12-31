@@ -44,7 +44,7 @@ def ensure_solution(case):
 def sample_solution(case):
     fname = ensure_solution(case)
     mesh = pv.read(fname)
-    mesh.cell_data.remove("vtkGhostType")
+    mesh = mesh.extract_cells(mesh["vtkGhostType"] == 0)
     gamma = mesh.field_data["heat capacity ratio"][0]
 
     def energy(density, velocity, pressure):
@@ -82,7 +82,7 @@ def plot(series):
         ax.set_ylabel(field)
 
     axs[0, 1].legend(fontsize="small", loc="upper left", bbox_to_anchor=(1, 1))
-    plt.savefig("bin/explosion/explosion.pdf", bbox_inches="tight")
+    plt.savefig("run/explosion/explosion.svg", bbox_inches="tight")
 
 
 def main():
