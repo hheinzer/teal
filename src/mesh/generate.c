@@ -356,9 +356,9 @@ static double compute_face_area(const Vector *coord, int num_nodes)
             return vector_norm(vector_cross(a2b, a2c)) / 2;
         }
         case 4: {
-            Vector lhs[3] = {coord[0], coord[1], coord[2]};
-            Vector rhs[3] = {coord[0], coord[2], coord[3]};
-            return compute_face_area(lhs, 3) + compute_face_area(rhs, 3);
+            Vector a2c = vector_sub(coord[2], coord[0]);
+            Vector b2d = vector_sub(coord[3], coord[1]);
+            return vector_norm(vector_cross(a2c, b2d)) / 2;
         }
         default: teal_error("invalid number of nodes (%d)", num_nodes);
     }
@@ -423,10 +423,9 @@ static Vector compute_face_normal(const Vector *coord, int num_nodes)
             return vector_div(normal, vector_norm(normal));
         }
         case 4: {
-            Vector normal = {0};
-            for (int i = 0; i < 4; i++) {
-                vector_iadd(&normal, vector_cross(coord[i], coord[(i + 1) % 4]));
-            }
+            Vector a2c = vector_sub(coord[2], coord[0]);
+            Vector b2d = vector_sub(coord[3], coord[1]);
+            Vector normal = vector_cross(a2c, b2d);
             return vector_div(normal, vector_norm(normal));
         }
         default: teal_error("invalid number of nodes (%d)", num_nodes);

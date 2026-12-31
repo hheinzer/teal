@@ -183,6 +183,27 @@ static void validate_faces(const Mesh *mesh)
     }
 }
 
+static void validate_closure(const Mesh *mesh)
+{
+    Vector *sum = teal_calloc(mesh->cells.num, sizeof(*sum));
+    double *area = teal_calloc(mesh->cells.num, sizeof(*area));
+    for (int i = 0; i < mesh->faces.num; i++) {
+        int left = mesh->faces.cell_idx[i].left;
+        int right = mesh->faces.cell_idx[i].right;
+        Vector normal = mesh->faces.basis[i].x;
+        Vector increment = vector_mul(mesh->faces.area[i], normal);
+        vector_iadd(&sum[left], increment);
+        vector_isub(&sum[right], increment);
+        area[left] += mesh->faces.area[i];
+        area[right] += mesh->faces.area[i];
+    }
+    for (int i = 0; i < mesh->cells.num_inner; i++) {
+        ensure(is_close(vector_norm(sum[i]) / area[i], 0));
+    }
+    teal_free(sum);
+    teal_free(area);
+}
+
 static void validate_entities(const Mesh *mesh)
 {
     ensure(mesh->entities.num > 0);
@@ -271,6 +292,7 @@ void mesh_validate(const Mesh *mesh)
     validate_nodes(mesh);
     validate_cells(mesh);
     validate_faces(mesh);
+    validate_closure(mesh);
     validate_entities(mesh);
     validate_neighbors(mesh);
 }
