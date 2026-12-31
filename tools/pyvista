@@ -413,6 +413,8 @@ def render_file(fname, idx, num, args):
         mesh = mesh.clip(normal=args.clip, crinkle=True)
 
     if args.slice:
+        if "vtkGhostType" in mesh.cell_data:
+            mesh = mesh.extract_cells(mesh.cell_data["vtkGhostType"] == 0)
         mesh = mesh.slice(normal=args.slice)
 
     if args.explode is not None:
