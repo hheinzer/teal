@@ -34,7 +34,8 @@ int main(int argc, char **argv)
     Equations *eqns = euler_create(mesh);
     equations_set_boundary_condition(eqns, "left", "supersonic inflow", 0, &downstream);
     equations_set_boundary_condition(eqns, "right", "supersonic outflow", 0, 0);
-    equations_set_boundary_condition(eqns, "bottom-a", "supersonic outflow", 0, 0);
+    equations_set_boundary_condition(eqns, "bottom-a", "supersonic inflow", 0,
+                                     &downstream);
     equations_set_boundary_condition(eqns, "bottom-b", "slipwall", 0, 0);
     equations_set_boundary_condition(eqns, "top", "custom", initial, 0);
     equations_set_initial_condition(eqns, "domain", initial, 0);
