@@ -23,7 +23,7 @@ def ensure_solution(bin, flux, order):
 
 def read_solution(fname):
     mesh = pv.read(fname)
-    mesh.cell_data.remove("vtkGhostType")
+    mesh = mesh.extract_cells(mesh["vtkGhostType"] == 0)
     gamma = mesh.field_data["heat capacity ratio"][0]
 
     def energy(density, velocity, pressure):
@@ -70,6 +70,30 @@ def plot(args):
     return fname
 
 
+def plot_overview(flux="hllc", order="2"):
+    fig, axs = plt.subplots(
+        nrows=len(CASES), ncols=len(FIELDS), figsize=(10, 12), layout="constrained"
+    )
+
+    for row, case in zip(axs, CASES):
+        fname = ensure_solution(f"bin/riemann/{case}", flux, order)
+        distance, data = read_solution(fname)
+
+        for ax, field in zip(row, FIELDS):
+            ax.plot(distance, data[field], label="teal")
+            ax.plot(distance, data[f"{field}-ref"], "--", label="exact")
+
+        row[0].set_ylabel(case)
+
+    for ax, field in zip(axs[0], FIELDS):
+        ax.set_title(field)
+    for ax in axs[-1]:
+        ax.set_xlabel("x-axis")
+
+    axs[0, 0].legend()
+    plt.savefig("run/riemann/riemann.svg")
+
+
 def main():
     subprocess.run(["make"], check=True)
     tasks = [(f"bin/riemann/{case}", order) for case in CASES for order in ORDERS]
@@ -85,6 +109,8 @@ def main():
 
     for fname in fnames:
         os.remove(fname)
+
+    plot_overview()
 
 
 if __name__ == "__main__":
