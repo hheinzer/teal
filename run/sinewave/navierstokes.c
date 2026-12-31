@@ -1,6 +1,8 @@
 #include "navierstokes.h"
 
 #include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 #include "analysis.h"
 
@@ -46,9 +48,11 @@ int main(int argc, char **argv)
 {
     teal_init(&argc, &argv);
 
+    int num = (argc > 1) ? (int)strtol(argv[1], 0, 10) : 50;
+
     Vector min_coord = {.x = -1, .y = -1, .z = -1};
     Vector max_coord = {.x = 1, .y = 1, .z = 1};
-    Triple num_cells = {.x = 50, .y = 50, .z = 50};
+    Triple num_cells = {.x = num, .y = num, .z = num};
     Triple periodic = {.x = 1, .y = 1, .z = 1};
     Mesh *mesh = mesh_create(min_coord, max_coord, num_cells, periodic);
     mesh_generate(mesh);
@@ -62,7 +66,10 @@ int main(int argc, char **argv)
     equations_set_property(eqns, "dynamic viscosity", 0.1);
     equations_summary(eqns);
 
-    Simulation *sim = simulation_create(eqns, argv[0]);
+    String prefix;
+    sprintf(prefix, "%s_%d", argv[0], num);
+
+    Simulation *sim = simulation_create(eqns, prefix);
     simulation_set_max_time(sim, 1);
     simulation_set_out_time(sim, 0.1);
     simulation_summary(sim);
