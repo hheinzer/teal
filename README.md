@@ -14,6 +14,11 @@ Conservation laws, flux schemes, and boundary conditions are interchangeable and
 - Cartesian mesh generator
 - Parallel reader for Gmsh
 
+**Parallelization**
+
+- Automatic domain partitioning at startup
+- Restart on a different mesh or number of MPI ranks
+
 **Equations**
 
 - Compressible Euler and Navier-Stokes
