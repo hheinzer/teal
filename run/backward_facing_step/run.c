@@ -1,15 +1,15 @@
 #include "navierstokes.h"
 
-static const double mach = 0.1, reynolds = 400;
+static const double mach = 0.1, reynolds = 800;
 
-static void inlet(void *primitive_, const double *property, Vector center, double time,
+static void inlet(void *outer_, const double *property, Vector center, double time,
                   const void *context)
 {
-    NavierStokesPrimitive *primitive = primitive_;
-    double gamma = property[NAVIERSTOKES_HEAT_CAPACITY_RATIO];
-    primitive->density = 1;
-    primitive->velocity.x = 6 * (center.y - 1) * (2 - center.y);
-    primitive->pressure = 1 / (gamma * sq(mach));
+    NavierStokesPrimitive *outer = outer_;
+    const NavierStokesPrimitive *inner = context;
+    outer->density = 1;
+    outer->velocity.x = 6 * (center.y - 1) * (2 - center.y);
+    outer->pressure = inner->pressure;
 }
 
 int main(int argc, char **argv)
@@ -17,8 +17,8 @@ int main(int argc, char **argv)
     teal_init(&argc, &argv);
 
     Vector min_coord = {.x = 0, .y = 0};
-    Vector max_coord = {.x = 30, .y = 2};
-    Triple num_cells = {.x = 300, .y = 40};
+    Vector max_coord = {.x = 60, .y = 2};
+    Triple num_cells = {.x = 600, .y = 40};
     Mesh *mesh = mesh_create(min_coord, max_coord, num_cells, (Triple){0});
 
     Vector root = {.y = 1};
@@ -43,7 +43,7 @@ int main(int argc, char **argv)
     equations_summary(eqns);
 
     Simulation *sim = simulation_create(eqns, argv[0]);
-    simulation_set_max_iter(sim, 10000);
+    simulation_set_max_iter(sim, 50000);
     simulation_set_out_iter(sim, 1000);
     simulation_set_termination(sim, "momentum-x", 1e-5);
     simulation_set_advance(sim, "implicit euler", 10, 0);
