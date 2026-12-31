@@ -1,4 +1,6 @@
 #include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 #include "analysis.h"
 #include "euler.h"
@@ -33,9 +35,11 @@ int main(int argc, char **argv)
 {
     teal_init(&argc, &argv);
 
+    int num = (argc > 1) ? (int)strtol(argv[1], 0, 10) : 256;
+
     Vector min_coord = {.x = 0, .y = 0};
     Vector max_coord = {.x = 10, .y = 10};
-    Triple num_cells = {.x = 256, .y = 256};
+    Triple num_cells = {.x = num, .y = num};
     Triple periodic = {.x = 1, .y = 1};
     Mesh *mesh = mesh_create(min_coord, max_coord, num_cells, periodic);
     mesh_generate(mesh);
@@ -46,7 +50,10 @@ int main(int argc, char **argv)
     equations_set_initial_condition(eqns, "domain", exact, 0);
     equations_summary(eqns);
 
-    Simulation *sim = simulation_create(eqns, argv[0]);
+    String prefix;
+    sprintf(prefix, "%s_%d", argv[0], num);
+
+    Simulation *sim = simulation_create(eqns, prefix);
     simulation_set_max_time(sim, 10);
     simulation_set_out_time(sim, 1);
     simulation_summary(sim);
