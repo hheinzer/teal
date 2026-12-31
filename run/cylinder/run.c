@@ -1,21 +1,6 @@
-#include <math.h>
-
 #include "navierstokes.h"
 
-static const double mach = 0.1, reynolds = 250, velocity_r = 0;
-
-static void rotating_wall(void *outer_, const double *property, Vector center,
-                          double time, const void *context)
-{
-    NavierStokesPrimitive *outer = outer_;
-    const NavierStokesPrimitive *inner = context;
-    double theta = atan2(inner->velocity.y, inner->velocity.x) - (M_PI / 2);
-    outer->density = inner->density;
-    outer->velocity.x = (2 * velocity_r * cos(theta)) - inner->velocity.x;
-    outer->velocity.y = (2 * velocity_r * sin(theta)) - inner->velocity.y;
-    outer->velocity.z = -inner->velocity.z;
-    outer->pressure = inner->pressure;
-}
+static const double mach = 0.1, reynolds = 250;
 
 int main(int argc, char **argv)
 {
@@ -30,7 +15,7 @@ int main(int argc, char **argv)
 
     Equations *eqns = navierstokes_create(mesh);
     equations_set_limiter(eqns, "venkatakrishnan", 1);
-    equations_set_boundary_condition(eqns, "wall", "custom", rotating_wall, 0);
+    equations_set_boundary_condition(eqns, "wall", "adiabatic wall", 0, 0);
     equations_set_boundary_condition(eqns, "farfield", "farfield", 0, &farfield);
     equations_set_initial_condition(eqns, "domain", 0, &farfield);
     equations_set_property(eqns, "dynamic viscosity", 1 / reynolds);
