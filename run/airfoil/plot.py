@@ -9,6 +9,9 @@ def parse_args():
     parser = ArgumentParser(description="Visualize an airfoil polar")
     parser.add_argument("fname", help="input file")
     parser.add_argument("refs", nargs="*", help="reference polars")
+    parser.add_argument(
+        "-o", "--output", default="bin/airfoil/airfoil.pdf", help="output file"
+    )
     return parser.parse_args()
 
 
@@ -64,7 +67,7 @@ def main():
     ax[-1].set_aspect("equal")
     ax[-1].set_axis_off()
 
-    plt.savefig("bin/airfoil/airfoil.pdf", bbox_inches="tight")
+    plt.savefig(args.output, bbox_inches="tight")
 
 
 if __name__ == "__main__":
