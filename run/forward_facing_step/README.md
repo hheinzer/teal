@@ -15,6 +15,7 @@ There is no exact solution, but the case is a common test for the resolution of 
 ## Run
 
 ```bash
+make run/forward_facing_step/mesh.msh
 mpirun -n 4 bin/forward_facing_step/run
 python run/forward_facing_step/plot.py
 ```
