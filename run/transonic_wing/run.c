@@ -1,8 +1,9 @@
 #include <math.h>
 
-#include "navierstokes.h"
+#include "analysis.h"
+#include "euler.h"
 
-static const double mach = 0.8395, reynolds = 11.72e6, alpha = 3.06 * M_PI / 180;
+static const double mach = 0.8395, alpha = 3.06 * M_PI / 180;
 
 int main(int argc, char **argv)
 {
@@ -12,18 +13,17 @@ int main(int argc, char **argv)
     mesh_generate(mesh);
     mesh_summary(mesh);
 
-    NavierStokesPrimitive farfield = {
+    EulerPrimitive farfield = {
         .density = 1,
         .velocity = {.x = cos(alpha), .y = sin(alpha)},
         .pressure = 1 / (1.4 * sq(mach)),
     };
 
-    Equations *eqns = navierstokes_create(mesh);
-    equations_set_boundary_condition(eqns, "wing", "wall", 0, 0);
+    Equations *eqns = euler_create(mesh);
+    equations_set_boundary_condition(eqns, "wing", "slipwall", 0, 0);
     equations_set_boundary_condition(eqns, "symmetry", "symmetry", 0, 0);
     equations_set_boundary_condition(eqns, "farfield", "farfield", 0, &farfield);
     equations_set_initial_condition(eqns, "domain", 0, &farfield);
-    equations_set_property(eqns, "dynamic viscosity", 1 / reynolds);
     equations_summary(eqns);
 
     Simulation *sim = simulation_create(eqns, argv[0]);
@@ -31,7 +31,9 @@ int main(int argc, char **argv)
     simulation_set_out_time(sim, 1);
     simulation_summary(sim);
 
-    simulation_run(sim);
+    double area = 1.47601797621980 * (1 + 0.562) / 2;
+    double time = simulation_run(sim);
+    analysis_polar(sim, "wing", &farfield, area, time);
 
     simulation_destroy(sim);
     equations_destroy(eqns);
