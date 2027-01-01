@@ -9,7 +9,7 @@ The cases measure the order of accuracy of the solver.
 - Compressible Euler and Navier-Stokes equations
 - Constant velocity of 1 in each direction, density $2 + 0.1 \sin(\pi (x + y + z) - 2 \pi t)$
 - Dynamic viscosity 0.1 for the Navier-Stokes equations
-- 50 cells per direction, periodic in all directions
+- 10, 20 and 40 cells per direction, periodic in all directions
 - Venkatakrishnan limiter
 - Explicit Runge-Kutta scheme until time 1
 

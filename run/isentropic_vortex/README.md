@@ -9,7 +9,7 @@ The case measures the order of accuracy of the solver.
 
 - Compressible Euler equations
 - Vortex of strength 5 in a uniform flow with a velocity of 1 in both directions
-- 256 x 256 cells on a box with side length 10, periodic in all directions
+- 32 x 32, 64 x 64 and 128 x 128 cells on a box with side length 10, periodic in all directions
 - Explicit Runge-Kutta scheme until time 10
 
 ## Run
