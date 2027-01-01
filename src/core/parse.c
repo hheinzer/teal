@@ -44,9 +44,9 @@ static char *skip_space(char *beg, const char *end)
     return beg;
 }
 
-static int isquote(char chr)
+static int isquote(char c)
 {
-    switch (chr) {
+    switch (c) {
         case '"':
         case '\'':
         case '`': return 1;

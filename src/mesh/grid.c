@@ -55,11 +55,11 @@ static MPI_Datatype datatype_map(void)
     return sync_resized(datatype, sizeof(Map));
 }
 
-static int compare_map(const void *lhs_, const void *rhs_)
+static int compare_map(const void *a_, const void *b_)
 {
-    const Map *lhs = lhs_;
-    const Map *rhs = rhs_;
-    return (lhs->tag > rhs->tag) - (lhs->tag < rhs->tag);
+    const Map *a = a_;
+    const Map *b = b_;
+    return (a->tag > b->tag) - (a->tag < b->tag);
 }
 
 long *grid_tag_to_idx(const Grid *grid, const long *node_tag, int num_tags)

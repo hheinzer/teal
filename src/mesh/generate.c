@@ -224,17 +224,17 @@ typedef struct {
     int node[MAX_FACE_NODES];
 } Face;
 
-static int compare_face(const void *lhs_, const void *rhs_)
+static int compare_face(const void *a_, const void *b_)
 {
-    const Face *lhs = lhs_;
-    const Face *rhs = rhs_;
-    if (lhs->inner != rhs->inner) {
-        return (lhs->inner > rhs->inner) ? -1 : +1;
+    const Face *a = a_;
+    const Face *b = b_;
+    if (a->inner != b->inner) {
+        return (a->inner > b->inner) ? -1 : +1;
     }
-    if (lhs->inner) {
-        return (lhs->left > rhs->left) - (lhs->left < rhs->left);
+    if (a->inner) {
+        return (a->left > b->left) - (a->left < b->left);
     }
-    return (lhs->right > rhs->right) - (lhs->right < rhs->right);
+    return (a->right > b->right) - (a->right < b->right);
 }
 
 static void compute_face_nodes(Face *face, const Mesh *mesh, int left, int right)
@@ -435,17 +435,17 @@ static Vector compute_face_normal(const Vector *coord, int num_nodes)
 
 static Matrix compute_face_basis(const Vector *coord, int num_nodes)
 {
-    Vector normal = compute_face_normal(coord, num_nodes);
-    Matrix basis = {.x = normal};
-    double nqz = hypot(normal.x, normal.y);
-    double nqy = hypot(normal.x, normal.z);
+    Vector n = compute_face_normal(coord, num_nodes);
+    Matrix basis = {.x = n};
+    double nqz = hypot(n.x, n.y);
+    double nqy = hypot(n.x, n.z);
     if (nqz > nqy) {
-        basis.y = (Vector){-normal.y / nqz, normal.x / nqz, 0};
-        basis.z = (Vector){-normal.x * normal.z / nqz, -normal.y * normal.z / nqz, nqz};
+        basis.y = (Vector){-n.y / nqz, n.x / nqz, 0};
+        basis.z = (Vector){-n.x * n.z / nqz, -n.y * n.z / nqz, nqz};
     }
     else {
-        basis.y = (Vector){-normal.x * normal.y / nqy, nqy, -normal.y * normal.z / nqy};
-        basis.z = (Vector){-normal.z / nqy, 0, normal.x / nqy};
+        basis.y = (Vector){-n.x * n.y / nqy, nqy, -n.y * n.z / nqy};
+        basis.z = (Vector){-n.z / nqy, 0, n.x / nqy};
     }
     return basis;
 }
@@ -663,14 +663,14 @@ typedef struct {
     int left, right, idx;
 } Map;
 
-static int compare_map(const void *lhs_, const void *rhs_)
+static int compare_map(const void *a_, const void *b_)
 {
-    const Map *lhs = lhs_;
-    const Map *rhs = rhs_;
-    if (lhs->left != rhs->left) {
-        return (lhs->left < rhs->left) ? -1 : +1;
+    const Map *a = a_;
+    const Map *b = b_;
+    if (a->left != b->left) {
+        return (a->left < b->left) ? -1 : +1;
     }
-    return (lhs->right > rhs->right) - (lhs->right < rhs->right);
+    return (a->right > b->right) - (a->right < b->right);
 }
 
 static void compute_cell_offsets(Mesh *mesh)
@@ -701,34 +701,32 @@ static void compute_cell_offsets(Mesh *mesh)
 
 // Weights of the least-squares gradient, which is solved with a QR decomposition and
 // weighted by the inverse distance (Blazek, section 5.3.4, including the errata).
-static Vector compute_face_weight(Vector delta, const double *r11, const double *r12,
+static Vector compute_face_weight(Vector d, const double *r11, const double *r12,
                                   const double *r22, const double *r13,
-                                  const double *r23, const double *r33, int idx)
+                                  const double *r23, const double *r33, int i)
 {
     static const double tol = 1e-8;
 
-    Vector weight = {0};
-    double beta =
-        ((r12[idx] * r23[idx]) - (r13[idx] * r22[idx])) / (r11[idx] * r22[idx]);
+    Vector w = {0};
+    double beta = ((r12[i] * r23[i]) - (r13[i] * r22[i])) / (r11[i] * r22[i]);
     Vector alpha;
-    alpha.x = delta.x / sq(r11[idx]);
-    alpha.y = (delta.y - (r12[idx] / r11[idx] * delta.x)) / sq(r22[idx]);
-    alpha.z =
-        (delta.z - (r23[idx] / r22[idx] * delta.y) + (beta * delta.x)) / sq(r33[idx]);
-    weight.x += alpha.x;
+    alpha.x = d.x / sq(r11[i]);
+    alpha.y = (d.y - (r12[i] / r11[i] * d.x)) / sq(r22[i]);
+    alpha.z = (d.z - (r23[i] / r22[i] * d.y) + (beta * d.x)) / sq(r33[i]);
+    w.x += alpha.x;
     // without neighbors in a direction, e.g. in 2D, its gradient is zero
-    if (r22[idx] > tol) {
-        weight.x += -r12[idx] / r11[idx] * alpha.y;
-        weight.y += alpha.y;
+    if (r22[i] > tol) {
+        w.x += -r12[i] / r11[i] * alpha.y;
+        w.y += alpha.y;
     }
-    if (r33[idx] > tol) {
-        weight.x += beta * alpha.z;
-        weight.y += -r23[idx] / r22[idx] * alpha.z;
-        weight.z += alpha.z;
+    if (r33[i] > tol) {
+        w.x += beta * alpha.z;
+        w.y += -r23[i] / r22[i] * alpha.z;
+        w.z += alpha.z;
     }
-    double theta2 = 1 / vector_norm2(delta);
-    vector_imul(&weight, theta2);
-    return weight;
+    double theta2 = 1 / vector_norm2(d);
+    vector_imul(&w, theta2);
+    return w;
 }
 
 static void compute_face_weights(Mesh *mesh)
@@ -742,21 +740,21 @@ static void compute_face_weights(Mesh *mesh)
     for (int i = 0; i < mesh->faces.num; i++) {
         int left = mesh->faces.cell_idx[i].left;
         int right = mesh->faces.cell_idx[i].right;
-        Vector delta = vector_sub(mesh->cells.center[right], mesh->cells.center[left]);
-        double theta2 = 1 / vector_norm2(delta);
-        r11[left] += theta2 * delta.x * delta.x;
-        r12[left] += theta2 * delta.x * delta.y;
-        r22[left] += theta2 * delta.y * delta.y;
-        r13[left] += theta2 * delta.x * delta.z;
-        r23[left] += theta2 * delta.y * delta.z;
-        r33[left] += theta2 * delta.z * delta.z;
+        Vector d = vector_sub(mesh->cells.center[right], mesh->cells.center[left]);
+        double theta2 = 1 / vector_norm2(d);
+        r11[left] += theta2 * d.x * d.x;
+        r12[left] += theta2 * d.x * d.y;
+        r22[left] += theta2 * d.y * d.y;
+        r13[left] += theta2 * d.x * d.z;
+        r23[left] += theta2 * d.y * d.z;
+        r33[left] += theta2 * d.z * d.z;
         if (right < mesh->cells.num_inner) {
-            r11[right] += theta2 * delta.x * delta.x;
-            r12[right] += theta2 * delta.x * delta.y;
-            r22[right] += theta2 * delta.y * delta.y;
-            r13[right] += theta2 * delta.x * delta.z;
-            r23[right] += theta2 * delta.y * delta.z;
-            r33[right] += theta2 * delta.z * delta.z;
+            r11[right] += theta2 * d.x * d.x;
+            r12[right] += theta2 * d.x * d.y;
+            r22[right] += theta2 * d.y * d.y;
+            r13[right] += theta2 * d.x * d.z;
+            r23[right] += theta2 * d.y * d.z;
+            r33[right] += theta2 * d.z * d.z;
         }
     }
     for (int i = 0; i < mesh->cells.num_inner; i++) {
@@ -772,12 +770,12 @@ static void compute_face_weights(Mesh *mesh)
     for (int i = 0; i < mesh->faces.num; i++) {
         int left = mesh->faces.cell_idx[i].left;
         int right = mesh->faces.cell_idx[i].right;
-        Vector delta = vector_sub(mesh->cells.center[right], mesh->cells.center[left]);
-        weight[i].left = compute_face_weight(delta, r11, r12, r22, r13, r23, r33, left);
+        Vector d = vector_sub(mesh->cells.center[right], mesh->cells.center[left]);
+        weight[i].left = compute_face_weight(d, r11, r12, r22, r13, r23, r33, left);
         if (right < mesh->cells.num_inner) {
-            vector_imul(&delta, -1);
+            vector_imul(&d, -1);
             weight[i].right =
-                compute_face_weight(delta, r11, r12, r22, r13, r23, r33, right);
+                compute_face_weight(d, r11, r12, r22, r13, r23, r33, right);
         }
     }
     mesh->faces.weight = weight;

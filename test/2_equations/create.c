@@ -13,10 +13,11 @@ static double timestep(const void *primitive, const double *property, double vol
 static void compute(void *primitive_, const double *property, Vector center,
                     double time, const void *context)
 {
-    double fac = 2 * M_PI;
+    double k = 2 * M_PI;
     Vector *velocity = primitive_;
-    velocity->x = sin(fac * center.x) * cos(fac * center.y) * cos(fac * center.z);
-    velocity->y = cos(fac * center.x) * sin(fac * center.y) * cos(fac * center.z);
+    double x = center.x, y = center.y, z = center.z;
+    velocity->x = sin(k * x) * cos(k * y) * cos(k * z);
+    velocity->y = cos(k * x) * sin(k * y) * cos(k * z);
     velocity->z = 0;
 }
 

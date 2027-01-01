@@ -2,8 +2,8 @@
 
 #include <stddef.h>
 
-#define sq(val) ((val) * (val))
-#define cb(val) ((val) * (val) * (val))
+#define sq(x) ((x) * (x))
+#define cb(x) ((x) * (x) * (x))
 
 typedef struct {
     int left, right;
@@ -19,13 +19,13 @@ typedef struct {
 
 typedef char String[128];
 
-typedef int Compare(const void *lhs, const void *rhs);
+typedef int Compare(const void *a, const void *b);
 
 Compare compare_int, compare_long, compare_double;
 
-// Return true if `lhs == rhs` within a relative tolerance of 1e-5 or an absolute
+// Return true if `a == b` within a relative tolerance of 1e-5 or an absolute
 // tolerance of 1e-8.
-int is_close(double lhs, double rhs);
+int is_close(double a, double b);
 
 // Copy `num * size` bytes from `src` to `dst`; the arrays must not overlap.
 void *copy(void *dst, const void *src, int num, size_t size);

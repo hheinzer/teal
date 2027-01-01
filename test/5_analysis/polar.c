@@ -24,10 +24,11 @@ static void vortex(void *primitive_, const double *property, Vector center, doub
                    const void *context)
 {
     EulerPrimitive *primitive = primitive_;
-    double radius2 = sq(center.x) + sq(center.y);
+    double x = center.x, y = center.y;
+    double radius2 = sq(x) + sq(y);
     primitive->density = 1;
-    primitive->velocity.x = center.y / radius2;
-    primitive->velocity.y = -center.x / radius2;
+    primitive->velocity.x = y / radius2;
+    primitive->velocity.y = -x / radius2;
     primitive->velocity.z = 0;
     primitive->pressure = 2 - (1 / (2 * radius2));
 }

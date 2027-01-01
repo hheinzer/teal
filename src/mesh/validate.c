@@ -92,10 +92,10 @@ static void validate_graph(Graph graph, int num, int min_deg, int max_deg, int m
     }
 }
 
-static int adjacent(Graph graph, int lhs, int rhs)
+static int adjacent(Graph graph, int a, int b)
 {
-    for (int i = graph.off[lhs]; i < graph.off[lhs + 1]; i++) {
-        if (graph.idx[i] == rhs) {
+    for (int i = graph.off[a]; i < graph.off[a + 1]; i++) {
+        if (graph.idx[i] == b) {
             return 1;
         }
     }

@@ -11,8 +11,8 @@ static void exact(void *primitive_, const double *property, Vector center, doubl
     EulerPrimitive left = {.density = 1, .pressure = 1};
     EulerPrimitive right = {.density = 0.125, .pressure = 0.1};
     double gamma = property[EULER_HEAT_CAPACITY_RATIO];
-    double loc = (center.x - 0.5) / time;
-    *primitive = euler_riemann(left, right, gamma, loc);
+    double s = (center.x - 0.5) / time;
+    *primitive = euler_riemann(left, right, gamma, s);
 }
 
 int main(int argc, char **argv)

@@ -9,10 +9,11 @@ static void initial(void *primitive_, const double *property, Vector center,
                     double time, const void *context)
 {
     EulerPrimitive *primitive = primitive_;
-    primitive->density = (center.y > 0) ? density_high : density_low;
+    double x = center.x, y = center.y;
+    primitive->density = (y > 0) ? density_high : density_low;
     primitive->velocity.y =
-        0.01 * (1 + cos(4 * M_PI * center.x)) * (1 + cos(3 * M_PI * center.y)) / 4;
-    primitive->pressure = pressure_ref - (gravity * primitive->density * center.y);
+        0.01 * (1 + cos(4 * M_PI * x)) * (1 + cos(3 * M_PI * y)) / 4;
+    primitive->pressure = pressure_ref - (gravity * primitive->density * y);
 }
 
 static void source(void *source_, const double *property, Vector center, double time,

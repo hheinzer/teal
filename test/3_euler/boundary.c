@@ -16,11 +16,12 @@ static void initial(void *primitive_, const double *property, Vector center,
                     double time, const void *context)
 {
     EulerPrimitive *primitive = primitive_;
-    primitive->density = 1 + (0.2 * sin(3 * center.x) * cos(2 * center.y));
-    primitive->velocity.x = 0.3 * sin(M_PI * center.x) * cos(center.y);
-    primitive->velocity.y = 0.2 * sin(M_PI * center.y) * cos(center.x);
+    double x = center.x, y = center.y;
+    primitive->density = 1 + (0.2 * sin(3 * x) * cos(2 * y));
+    primitive->velocity.x = 0.3 * sin(M_PI * x) * cos(y);
+    primitive->velocity.y = 0.2 * sin(M_PI * y) * cos(x);
     primitive->velocity.z = 0;
-    primitive->pressure = 1 + (0.1 * cos(center.x - center.y));
+    primitive->pressure = 1 + (0.1 * cos(x - y));
 }
 
 static double test_slipwall(int space_order)

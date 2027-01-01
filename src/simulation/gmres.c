@@ -71,8 +71,8 @@ void gmres(const Equations *eqns, const void *conserved_, const void *derivative
         return;
     }
 
-    double *rhs = teal_calloc(dim + 1, sizeof(*rhs));
-    rhs[0] = norm;
+    double *g = teal_calloc(dim + 1, sizeof(*g));
+    g[0] = norm;
 
     double (*basis)[num_inner][stride_c] = teal_calloc(dim + 1, sizeof(*basis));
     for (int i = 0; i < num_inner; i++) {
@@ -84,69 +84,68 @@ void gmres(const Equations *eqns, const void *conserved_, const void *derivative
     double tol_norm = tol * norm;
 
     double (*result)[stride_c] = teal_calloc(num_inner, sizeof(*result));
-    double (*hess)[dim] = teal_calloc(dim + 1, sizeof(*hess));
-    double *cosine = teal_calloc(dim, sizeof(*cosine));
-    double *sine = teal_calloc(dim, sizeof(*sine));
+    double (*h)[dim] = teal_calloc(dim + 1, sizeof(*h));
+    double *c = teal_calloc(dim, sizeof(*c));
+    double *s = teal_calloc(dim, sizeof(*s));
     int iter = 0;
     for (; iter < dim; iter++) {
         matvec(eqns, conserved, derivative, basis[iter], result, time, step, fd_scale);
 
         for (int i = 0; i < iter + 1; i++) {
-            hess[i][iter] = sync_dot(*basis[i], *result, num_inner * stride_c);
+            h[i][iter] = sync_dot(*basis[i], *result, num_inner * stride_c);
             for (int j = 0; j < num_inner; j++) {
                 for (int k = 0; k < stride_c; k++) {
-                    result[j][k] -= hess[i][iter] * basis[i][j][k];
+                    result[j][k] -= h[i][iter] * basis[i][j][k];
                 }
             }
         }
-        hess[iter + 1][iter] = sync_norm(*result, num_inner * stride_c);
+        h[iter + 1][iter] = sync_norm(*result, num_inner * stride_c);
 
         for (int i = 0; i < iter; i++) {
-            double tmp = (cosine[i] * hess[i][iter]) + (sine[i] * hess[i + 1][iter]);
-            hess[i + 1][iter] =
-                (-sine[i] * hess[i][iter]) + (cosine[i] * hess[i + 1][iter]);
-            hess[i][iter] = tmp;
+            double tmp = (c[i] * h[i][iter]) + (s[i] * h[i + 1][iter]);
+            h[i + 1][iter] = (-s[i] * h[i][iter]) + (c[i] * h[i + 1][iter]);
+            h[i][iter] = tmp;
         }
 
-        double rot = sqrt(sq(hess[iter][iter]) + sq(hess[iter + 1][iter]));
-        cosine[iter] = hess[iter][iter] / rot;
-        sine[iter] = hess[iter + 1][iter] / rot;
-        hess[iter][iter] = rot;
+        double r = sqrt(sq(h[iter][iter]) + sq(h[iter + 1][iter]));
+        c[iter] = h[iter][iter] / r;
+        s[iter] = h[iter + 1][iter] / r;
+        h[iter][iter] = r;
 
-        rhs[iter + 1] = -sine[iter] * rhs[iter];
-        rhs[iter] = cosine[iter] * rhs[iter];
+        g[iter + 1] = -s[iter] * g[iter];
+        g[iter] = c[iter] * g[iter];
 
-        if (fabs(rhs[iter + 1]) < tol_norm) {
+        if (fabs(g[iter + 1]) < tol_norm) {
             iter += 1;
             break;
         }
 
         for (int i = 0; i < num_inner; i++) {
             for (int j = 0; j < stride_c; j++) {
-                basis[iter + 1][i][j] = result[i][j] / hess[iter + 1][iter];
+                basis[iter + 1][i][j] = result[i][j] / h[iter + 1][iter];
             }
         }
     }
 
-    double *coef = teal_calloc(dim, sizeof(*coef));
+    double *y = teal_calloc(dim, sizeof(*y));
     for (int i = iter - 1; i >= 0; i--) {
-        coef[i] = rhs[i];
+        y[i] = g[i];
         for (int j = i + 1; j < iter; j++) {
-            coef[i] -= hess[i][j] * coef[j];
+            y[i] -= h[i][j] * y[j];
         }
-        coef[i] /= hess[i][i];
+        y[i] /= h[i][i];
         for (int j = 0; j < num_inner; j++) {
             for (int k = 0; k < stride_c; k++) {
-                increment[j][k] += coef[i] * basis[i][j][k];
+                increment[j][k] += y[i] * basis[i][j][k];
             }
         }
     }
 
-    teal_free(coef);
-    teal_free(sine);
-    teal_free(cosine);
-    teal_free(hess);
+    teal_free(y);
+    teal_free(s);
+    teal_free(c);
+    teal_free(h);
     teal_free(result);
     teal_free(basis);
-    teal_free(rhs);
+    teal_free(g);
 }

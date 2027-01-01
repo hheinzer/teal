@@ -36,13 +36,13 @@ static void compute_bbox(const Kdtree *self, Node *node)
     Vector min = self->point[self->perm[node->beg]];
     Vector max = min;
     for (int i = node->beg + 1; i < node->end; i++) {
-        Vector point = self->point[self->perm[i]];
-        min.x = fmin(min.x, point.x);
-        min.y = fmin(min.y, point.y);
-        min.z = fmin(min.z, point.z);
-        max.x = fmax(max.x, point.x);
-        max.y = fmax(max.y, point.y);
-        max.z = fmax(max.z, point.z);
+        Vector p = self->point[self->perm[i]];
+        min.x = fmin(min.x, p.x);
+        min.y = fmin(min.y, p.y);
+        min.z = fmin(min.z, p.z);
+        max.x = fmax(max.x, p.x);
+        max.y = fmax(max.y, p.y);
+        max.z = fmax(max.z, p.z);
     }
     node->min = min;
     node->max = max;
@@ -50,45 +50,45 @@ static void compute_bbox(const Kdtree *self, Node *node)
 
 static int choose_axis(const Node *node)
 {
-    Vector del = vector_sub(node->max, node->min);
-    if (del.x >= del.y && del.x >= del.z) {
+    Vector d = vector_sub(node->max, node->min);
+    if (d.x >= d.y && d.x >= d.z) {
         return 0;
     }
-    if (del.y >= del.z) {
+    if (d.y >= d.z) {
         return 1;
     }
     return 2;
 }
 
-static double component(Vector vec, int axis)
+static double component(Vector v, int axis)
 {
     switch (axis) {
-        case 0: return vec.x;
-        case 1: return vec.y;
-        case 2: return vec.z;
+        case 0: return v.x;
+        case 1: return v.y;
+        case 2: return v.z;
         default: teal_error("invalid axis (%d)", axis);
     }
 }
 
-static int compare_point(const Kdtree *self, int lhs, int rhs, int axis)
+static int compare_point(const Kdtree *self, int a, int b, int axis)
 {
-    Vector point_l = self->point[lhs];
-    Vector point_r = self->point[rhs];
-    double component_l = component(point_l, axis);
-    double component_r = component(point_r, axis);
-    if (component_l != component_r) {
-        return (component_l < component_r) ? -1 : +1;
+    Vector p = self->point[a];
+    Vector q = self->point[b];
+    double component_p = component(p, axis);
+    double component_q = component(q, axis);
+    if (component_p != component_q) {
+        return (component_p < component_q) ? -1 : +1;
     }
-    if (point_l.x != point_r.x) {
-        return (point_l.x < point_r.x) ? -1 : +1;
+    if (p.x != q.x) {
+        return (p.x < q.x) ? -1 : +1;
     }
-    if (point_l.y != point_r.y) {
-        return (point_l.y < point_r.y) ? -1 : +1;
+    if (p.y != q.y) {
+        return (p.y < q.y) ? -1 : +1;
     }
-    if (point_l.z != point_r.z) {
-        return (point_l.z < point_r.z) ? -1 : +1;
+    if (p.z != q.z) {
+        return (p.z < q.z) ? -1 : +1;
     }
-    return (lhs > rhs) - (lhs < rhs);
+    return (a > b) - (a < b);
 }
 
 static int choose_pivot(const Kdtree *self, int beg, int end, int axis)
@@ -110,11 +110,11 @@ static int choose_pivot(const Kdtree *self, int beg, int end, int axis)
     return (compare_point(self, idx_mid, idx_last, axis) < 0) ? last : mid;
 }
 
-static void swap_int(int *lhs, int *rhs)
+static void swap_int(int *a, int *b)
 {
-    int swap = *lhs;
-    *lhs = *rhs;
-    *rhs = swap;
+    int swap = *a;
+    *a = *b;
+    *b = swap;
 }
 
 static int partition(Kdtree *self, int beg, int end, int axis, int pivot)
@@ -206,31 +206,31 @@ void kdtree_deinit(Kdtree *self)
     teal_free(self);
 }
 
-static double dist2_point(Vector lhs, Vector rhs)
+static double dist2_point(Vector a, Vector b)
 {
-    return vector_norm2(vector_sub(lhs, rhs));
+    return vector_norm2(vector_sub(a, b));
 }
 
-static double dist2_bbox(const Node *node, Vector query)
+static double dist2_bbox(const Node *node, Vector q)
 {
     double dist2 = 0;
-    if (query.x < node->min.x) {
-        dist2 += sq(node->min.x - query.x);
+    if (q.x < node->min.x) {
+        dist2 += sq(node->min.x - q.x);
     }
-    else if (node->max.x < query.x) {
-        dist2 += sq(query.x - node->max.x);
+    else if (node->max.x < q.x) {
+        dist2 += sq(q.x - node->max.x);
     }
-    if (query.y < node->min.y) {
-        dist2 += sq(node->min.y - query.y);
+    if (q.y < node->min.y) {
+        dist2 += sq(node->min.y - q.y);
     }
-    else if (node->max.y < query.y) {
-        dist2 += sq(query.y - node->max.y);
+    else if (node->max.y < q.y) {
+        dist2 += sq(q.y - node->max.y);
     }
-    if (query.z < node->min.z) {
-        dist2 += sq(node->min.z - query.z);
+    if (q.z < node->min.z) {
+        dist2 += sq(node->min.z - q.z);
     }
-    else if (node->max.z < query.z) {
-        dist2 += sq(query.z - node->max.z);
+    else if (node->max.z < q.z) {
+        dist2 += sq(q.z - node->max.z);
     }
     return dist2;
 }

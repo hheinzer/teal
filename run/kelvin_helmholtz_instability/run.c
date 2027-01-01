@@ -6,8 +6,9 @@ static void initial(void *primitive_, const double *property, Vector center,
                     double time, const void *context)
 {
     EulerPrimitive *primitive = primitive_;
+    double x = center.x, y = center.y;
     double w0 = 0.1, sigma2 = sq(0.05 / 2);
-    if (0.25 < center.y && center.y < 0.75) {
+    if (0.25 < y && y < 0.75) {
         primitive->density = 2;
         primitive->velocity.x = 0.5;
     }
@@ -15,9 +16,9 @@ static void initial(void *primitive_, const double *property, Vector center,
         primitive->density = 1;
         primitive->velocity.x = -0.5;
     }
-    primitive->velocity.y = w0 * sin(4 * M_PI * center.x) *
-                            (exp(-sq(center.y - 0.25) / (2 * sigma2)) +
-                             exp(-sq(center.y - 0.75) / (2 * sigma2)));
+    primitive->velocity.y =
+        w0 * sin(4 * M_PI * x) *
+        (exp(-sq(y - 0.25) / (2 * sigma2)) + exp(-sq(y - 0.75) / (2 * sigma2)));
     primitive->pressure = 2.5;
 }
 

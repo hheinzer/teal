@@ -148,14 +148,14 @@ static MPI_Datatype datatype_map(void)
     return sync_resized(datatype, sizeof(Map));
 }
 
-static int compare_map(const void *lhs_, const void *rhs_)
+static int compare_map(const void *a_, const void *b_)
 {
-    const Map *lhs = lhs_;
-    const Map *rhs = rhs_;
-    if (lhs->entity != rhs->entity) {
-        return (lhs->entity < rhs->entity) ? -1 : +1;
+    const Map *a = a_;
+    const Map *b = b_;
+    if (a->entity != b->entity) {
+        return (a->entity < b->entity) ? -1 : +1;
     }
-    return (lhs->node > rhs->node) - (lhs->node < rhs->node);
+    return (a->node > b->node) - (a->node < b->node);
 }
 
 static Map *compute_node_map(const Grid *grid, int *num_nodes)
@@ -249,19 +249,19 @@ static MPI_Datatype datatype_cell(void)
     return sync_resized(datatype, sizeof(Cell));
 }
 
-static int compare_cell(const void *lhs_, const void *rhs_)
+static int compare_cell(const void *a_, const void *b_)
 {
-    const Cell *lhs = lhs_;
-    const Cell *rhs = rhs_;
-    if (lhs->entity != rhs->entity) {
-        return (lhs->entity < rhs->entity) ? -1 : +1;
+    const Cell *a = a_;
+    const Cell *b = b_;
+    if (a->entity != b->entity) {
+        return (a->entity < b->entity) ? -1 : +1;
     }
-    if (lhs->num_nodes != rhs->num_nodes) {
-        return (lhs->num_nodes < rhs->num_nodes) ? -1 : +1;
+    if (a->num_nodes != b->num_nodes) {
+        return (a->num_nodes < b->num_nodes) ? -1 : +1;
     }
-    for (int i = 0; i < lhs->num_nodes; i++) {
-        if (lhs->node[i] != rhs->node[i]) {
-            return (lhs->node[i] < rhs->node[i]) ? -1 : +1;
+    for (int i = 0; i < a->num_nodes; i++) {
+        if (a->node[i] != b->node[i]) {
+            return (a->node[i] < b->node[i]) ? -1 : +1;
         }
     }
     return 0;

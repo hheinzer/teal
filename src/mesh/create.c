@@ -229,8 +229,8 @@ static void create_cells(Mesh *mesh, Triple num_cells, const int *dims,
     int *node_off = teal_calloc(mesh->cells.num + 1, sizeof(*node_off));
     int *node_idx = teal_calloc(mesh->cells.num * MAX_CELL_NODES, sizeof(*node_idx));
 
-    int nnx = num_cells.x + 1;
-    int nny = num_cells.y + 1;
+    int nx = num_cells.x + 1;
+    int ny = num_cells.y + 1;
 
     int num = 0;
     for (int k = 0; k < num_cells.z; k++) {
@@ -238,21 +238,21 @@ static void create_cells(Mesh *mesh, Triple num_cells, const int *dims,
             for (int i = 0; i < num_cells.x; i++) {
                 node_off[num + 1] = node_off[num];
                 node_idx[node_off[num + 1]++] =
-                    (i + 0) + (nnx * ((j + 0) + (nny * (k + 0))));
+                    (i + 0) + (nx * ((j + 0) + (ny * (k + 0))));
                 node_idx[node_off[num + 1]++] =
-                    (i + 1) + (nnx * ((j + 0) + (nny * (k + 0))));
+                    (i + 1) + (nx * ((j + 0) + (ny * (k + 0))));
                 node_idx[node_off[num + 1]++] =
-                    (i + 1) + (nnx * ((j + 1) + (nny * (k + 0))));
+                    (i + 1) + (nx * ((j + 1) + (ny * (k + 0))));
                 node_idx[node_off[num + 1]++] =
-                    (i + 0) + (nnx * ((j + 1) + (nny * (k + 0))));
+                    (i + 0) + (nx * ((j + 1) + (ny * (k + 0))));
                 node_idx[node_off[num + 1]++] =
-                    (i + 0) + (nnx * ((j + 0) + (nny * (k + 1))));
+                    (i + 0) + (nx * ((j + 0) + (ny * (k + 1))));
                 node_idx[node_off[num + 1]++] =
-                    (i + 1) + (nnx * ((j + 0) + (nny * (k + 1))));
+                    (i + 1) + (nx * ((j + 0) + (ny * (k + 1))));
                 node_idx[node_off[num + 1]++] =
-                    (i + 1) + (nnx * ((j + 1) + (nny * (k + 1))));
+                    (i + 1) + (nx * ((j + 1) + (ny * (k + 1))));
                 node_idx[node_off[num + 1]++] =
-                    (i + 0) + (nnx * ((j + 1) + (nny * (k + 1))));
+                    (i + 0) + (nx * ((j + 1) + (ny * (k + 1))));
                 num += 1;
             }
         }
@@ -263,13 +263,13 @@ static void create_cells(Mesh *mesh, Triple num_cells, const int *dims,
                 for (int k = 0; k < num_cells.z; k++) {
                     node_off[num + 1] = node_off[num];
                     node_idx[node_off[num + 1]++] =
-                        (i + 0) + (nnx * ((j + 0) + (nny * (k + 0))));
+                        (i + 0) + (nx * ((j + 0) + (ny * (k + 0))));
                     node_idx[node_off[num + 1]++] =
-                        (i + 0) + (nnx * ((j + 1) + (nny * (k + 0))));
+                        (i + 0) + (nx * ((j + 1) + (ny * (k + 0))));
                     node_idx[node_off[num + 1]++] =
-                        (i + 0) + (nnx * ((j + 1) + (nny * (k + 1))));
+                        (i + 0) + (nx * ((j + 1) + (ny * (k + 1))));
                     node_idx[node_off[num + 1]++] =
-                        (i + 0) + (nnx * ((j + 0) + (nny * (k + 1))));
+                        (i + 0) + (nx * ((j + 0) + (ny * (k + 1))));
                     num += 1;
                 }
             }
@@ -281,13 +281,13 @@ static void create_cells(Mesh *mesh, Triple num_cells, const int *dims,
                 for (int i = 0; i < num_cells.x; i++) {
                     node_off[num + 1] = node_off[num];
                     node_idx[node_off[num + 1]++] =
-                        (i + 0) + (nnx * ((j + 0) + (nny * (k + 0))));
+                        (i + 0) + (nx * ((j + 0) + (ny * (k + 0))));
                     node_idx[node_off[num + 1]++] =
-                        (i + 1) + (nnx * ((j + 0) + (nny * (k + 0))));
+                        (i + 1) + (nx * ((j + 0) + (ny * (k + 0))));
                     node_idx[node_off[num + 1]++] =
-                        (i + 1) + (nnx * ((j + 0) + (nny * (k + 1))));
+                        (i + 1) + (nx * ((j + 0) + (ny * (k + 1))));
                     node_idx[node_off[num + 1]++] =
-                        (i + 0) + (nnx * ((j + 0) + (nny * (k + 1))));
+                        (i + 0) + (nx * ((j + 0) + (ny * (k + 1))));
                     num += 1;
                 }
             }
@@ -299,13 +299,13 @@ static void create_cells(Mesh *mesh, Triple num_cells, const int *dims,
                 for (int j = 0; j < num_cells.y; j++) {
                     node_off[num + 1] = node_off[num];
                     node_idx[node_off[num + 1]++] =
-                        (i + 0) + (nnx * ((j + 0) + (nny * (k + 0))));
+                        (i + 0) + (nx * ((j + 0) + (ny * (k + 0))));
                     node_idx[node_off[num + 1]++] =
-                        (i + 1) + (nnx * ((j + 0) + (nny * (k + 0))));
+                        (i + 1) + (nx * ((j + 0) + (ny * (k + 0))));
                     node_idx[node_off[num + 1]++] =
-                        (i + 1) + (nnx * ((j + 1) + (nny * (k + 0))));
+                        (i + 1) + (nx * ((j + 1) + (ny * (k + 0))));
                     node_idx[node_off[num + 1]++] =
-                        (i + 0) + (nnx * ((j + 1) + (nny * (k + 0))));
+                        (i + 0) + (nx * ((j + 1) + (ny * (k + 0))));
                     num += 1;
                 }
             }

@@ -4,48 +4,48 @@
 
 _Static_assert(sizeof(Matrix) == sizeof(Vector[3]), "Matrix must be packed");
 
-Vector matrix_vector(Matrix mat, Vector vec)
+Vector matrix_vector(Matrix m, Vector v)
 {
     return (Vector){
-        vector_dot(mat.x, vec),
-        vector_dot(mat.y, vec),
-        vector_dot(mat.z, vec),
+        vector_dot(m.x, v),
+        vector_dot(m.y, v),
+        vector_dot(m.z, v),
     };
 }
 
-Matrix matrix_matrix(Matrix lhs, Matrix rhs)
+Matrix matrix_matrix(Matrix a, Matrix b)
 {
-    Matrix rhs_t = matrix_transpose(rhs);
+    Matrix b_t = matrix_transpose(b);
     return (Matrix){
-        matrix_vector(rhs_t, lhs.x),
-        matrix_vector(rhs_t, lhs.y),
-        matrix_vector(rhs_t, lhs.z),
+        matrix_vector(b_t, a.x),
+        matrix_vector(b_t, a.y),
+        matrix_vector(b_t, a.z),
     };
 }
 
-Matrix matrix_transpose(Matrix mat)
+Matrix matrix_transpose(Matrix m)
 {
     return (Matrix){
-        {mat.x.x, mat.y.x, mat.z.x},
-        {mat.x.y, mat.y.y, mat.z.y},
-        {mat.x.z, mat.y.z, mat.z.z},
+        {m.x.x, m.y.x, m.z.x},
+        {m.x.y, m.y.y, m.z.y},
+        {m.x.z, m.y.z, m.z.z},
     };
 }
 
-double matrix_determinant(Matrix mat)
+double matrix_determinant(Matrix m)
 {
-    return vector_dot(mat.x, vector_cross(mat.y, mat.z));
+    return vector_dot(m.x, vector_cross(m.y, m.z));
 }
 
-Matrix matrix_inverse(Matrix mat)
+Matrix matrix_inverse(Matrix m)
 {
     Matrix adj = {
-        vector_cross(mat.y, mat.z),
-        vector_cross(mat.z, mat.x),
-        vector_cross(mat.x, mat.y),
+        vector_cross(m.y, m.z),
+        vector_cross(m.z, m.x),
+        vector_cross(m.x, m.y),
     };
 
-    double det = vector_dot(mat.x, adj.x);
+    double det = vector_dot(m.x, adj.x);
     return (Matrix){
         vector_div(adj.x, det),
         vector_div(adj.y, det),

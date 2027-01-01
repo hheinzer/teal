@@ -1,12 +1,12 @@
 #include "face.h"
 
-void face_average(void *avg_, const void *lhs_, const void *rhs_, int len)
+void face_average(void *avg_, const void *a_, const void *b_, int len)
 {
     double *avg = avg_;
-    const double *lhs = lhs_;
-    const double *rhs = rhs_;
+    const double *a = a_;
+    const double *b = b_;
     for (int i = 0; i < len; i++) {
-        avg[i] = (lhs[i] + rhs[i]) / 2;
+        avg[i] = (a[i] + b[i]) / 2;
     }
 }
 

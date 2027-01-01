@@ -143,14 +143,14 @@ static MPI_Datatype datatype_cell(void)
     return sync_resized(datatype, sizeof(Cell));
 }
 
-static int compare_cell(const void *lhs_, const void *rhs_)
+static int compare_cell(const void *a_, const void *b_)
 {
-    const Cell *lhs = lhs_;
-    const Cell *rhs = rhs_;
-    if (lhs->entity != rhs->entity) {
-        return (lhs->entity < rhs->entity) ? -1 : +1;
+    const Cell *a = a_;
+    const Cell *b = b_;
+    if (a->entity != b->entity) {
+        return (a->entity < b->entity) ? -1 : +1;
     }
-    return (lhs->rank > rhs->rank) - (lhs->rank < rhs->rank);
+    return (a->rank > b->rank) - (a->rank < b->rank);
 }
 
 static void redistribute_cells(Grid *grid, const long *part)
@@ -648,11 +648,11 @@ static MPI_Datatype datatype_node(void)
     return sync_resized(datatype, sizeof(Node));
 }
 
-static int compare_node(const void *lhs_, const void *rhs_)
+static int compare_node(const void *a_, const void *b_)
 {
-    const Node *lhs = lhs_;
-    const Node *rhs = rhs_;
-    return (lhs->rank > rhs->rank) - (lhs->rank < rhs->rank);
+    const Node *a = a_;
+    const Node *b = b_;
+    return (a->rank > b->rank) - (a->rank < b->rank);
 }
 
 static void determine_owners(Node *node, const long *node_idx, int num_nodes, int cap)
@@ -677,11 +677,11 @@ typedef struct {
     long old, new, idx;
 } Map;
 
-static int compare_map(const void *lhs_, const void *rhs_)
+static int compare_map(const void *a_, const void *b_)
 {
-    const Map *lhs = lhs_;
-    const Map *rhs = rhs_;
-    return (lhs->old > rhs->old) - (lhs->old < rhs->old);
+    const Map *a = a_;
+    const Map *b = b_;
+    return (a->old > b->old) - (a->old < b->old);
 }
 
 static void propagate_indices(Node *node, const Map *map, int num_nodes, int num_inner,

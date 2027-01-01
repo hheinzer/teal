@@ -652,21 +652,21 @@ typedef struct {
     Link *link;
 } Entity;
 
-static int compare_entity(const void *lhs_, const void *rhs_)
+static int compare_entity(const void *a_, const void *b_)
 {
-    const Entity *lhs = lhs_;
-    const Entity *rhs = rhs_;
-    if (!lhs->link != !rhs->link) {
-        return (!lhs->link && rhs->link) ? -1 : +1;
+    const Entity *a = a_;
+    const Entity *b = b_;
+    if (!a->link != !b->link) {
+        return (!a->link && b->link) ? -1 : +1;
     }
-    if (lhs->physical->dim != rhs->physical->dim) {
-        return (lhs->physical->dim > rhs->physical->dim) ? -1 : +1;
+    if (a->physical->dim != b->physical->dim) {
+        return (a->physical->dim > b->physical->dim) ? -1 : +1;
     }
-    if (lhs->physical->tag != rhs->physical->tag) {
-        return (lhs->physical->tag < rhs->physical->tag) ? -1 : +1;
+    if (a->physical->tag != b->physical->tag) {
+        return (a->physical->tag < b->physical->tag) ? -1 : +1;
     }
-    if (lhs->block->entity_tag != rhs->block->entity_tag) {
-        return (lhs->block->entity_tag < rhs->block->entity_tag) ? -1 : +1;
+    if (a->block->entity_tag != b->block->entity_tag) {
+        return (a->block->entity_tag < b->block->entity_tag) ? -1 : +1;
     }
     return 0;
 }

@@ -5,104 +5,104 @@
 
 _Static_assert(sizeof(Vector) == sizeof(double[3]), "Vector must be packed");
 
-Vector vector_add(Vector lhs, Vector rhs)
+Vector vector_add(Vector a, Vector b)
 {
     return (Vector){
-        lhs.x + rhs.x,
-        lhs.y + rhs.y,
-        lhs.z + rhs.z,
+        a.x + b.x,
+        a.y + b.y,
+        a.z + b.z,
     };
 }
 
-Vector vector_sub(Vector lhs, Vector rhs)
+Vector vector_sub(Vector a, Vector b)
 {
     return (Vector){
-        lhs.x - rhs.x,
-        lhs.y - rhs.y,
-        lhs.z - rhs.z,
+        a.x - b.x,
+        a.y - b.y,
+        a.z - b.z,
     };
 }
 
-Vector vector_mul(double lhs, Vector rhs)
+Vector vector_mul(double s, Vector v)
 {
     return (Vector){
-        lhs * rhs.x,
-        lhs * rhs.y,
-        lhs * rhs.z,
+        s * v.x,
+        s * v.y,
+        s * v.z,
     };
 }
 
-Vector vector_div(Vector lhs, double rhs)
+Vector vector_div(Vector v, double s)
 {
-    assert(rhs != 0);
+    assert(s != 0);
     return (Vector){
-        lhs.x / rhs,
-        lhs.y / rhs,
-        lhs.z / rhs,
+        v.x / s,
+        v.y / s,
+        v.z / s,
     };
 }
 
-void vector_iadd(Vector *lhs, Vector rhs)
+void vector_iadd(Vector *a, Vector b)
 {
-    assert(lhs);
-    lhs->x += rhs.x;
-    lhs->y += rhs.y;
-    lhs->z += rhs.z;
+    assert(a);
+    a->x += b.x;
+    a->y += b.y;
+    a->z += b.z;
 }
 
-void vector_isub(Vector *lhs, Vector rhs)
+void vector_isub(Vector *a, Vector b)
 {
-    assert(lhs);
-    lhs->x -= rhs.x;
-    lhs->y -= rhs.y;
-    lhs->z -= rhs.z;
+    assert(a);
+    a->x -= b.x;
+    a->y -= b.y;
+    a->z -= b.z;
 }
 
-void vector_imul(Vector *lhs, double rhs)
+void vector_imul(Vector *v, double s)
 {
-    assert(lhs);
-    lhs->x *= rhs;
-    lhs->y *= rhs;
-    lhs->z *= rhs;
+    assert(v);
+    v->x *= s;
+    v->y *= s;
+    v->z *= s;
 }
 
-void vector_idiv(Vector *lhs, double rhs)
+void vector_idiv(Vector *v, double s)
 {
-    assert(lhs && rhs != 0);
-    lhs->x /= rhs;
-    lhs->y /= rhs;
-    lhs->z /= rhs;
+    assert(v && s != 0);
+    v->x /= s;
+    v->y /= s;
+    v->z /= s;
 }
 
-Vector vector_abs(Vector vec)
+Vector vector_abs(Vector v)
 {
     return (Vector){
-        fabs(vec.x),
-        fabs(vec.y),
-        fabs(vec.z),
+        fabs(v.x),
+        fabs(v.y),
+        fabs(v.z),
     };
 }
 
-double vector_dot(Vector lhs, Vector rhs)
+double vector_dot(Vector a, Vector b)
 {
-    return (lhs.x * rhs.x) + (lhs.y * rhs.y) + (lhs.z * rhs.z);
+    return (a.x * b.x) + (a.y * b.y) + (a.z * b.z);
 }
 
-double vector_norm(Vector vec)
+double vector_norm(Vector v)
 {
-    return sqrt(vector_dot(vec, vec));
+    return sqrt(vector_dot(v, v));
 }
 
-double vector_norm2(Vector vec)
+double vector_norm2(Vector v)
 {
-    return vector_dot(vec, vec);
+    return vector_dot(v, v);
 }
 
-Vector vector_cross(Vector lhs, Vector rhs)
+Vector vector_cross(Vector a, Vector b)
 {
     return (Vector){
-        (lhs.y * rhs.z) - (lhs.z * rhs.y),
-        (lhs.z * rhs.x) - (lhs.x * rhs.z),
-        (lhs.x * rhs.y) - (lhs.y * rhs.x),
+        (a.y * b.z) - (a.z * b.y),
+        (a.z * b.x) - (a.x * b.z),
+        (a.x * b.y) - (a.y * b.x),
     };
 }

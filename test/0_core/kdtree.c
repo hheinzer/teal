@@ -29,9 +29,9 @@ static void test_single(void)
     kdtree_deinit(tree);
 }
 
-static double dist(Vector lhs, Vector rhs)
+static double dist(Vector a, Vector b)
 {
-    return vector_norm(vector_sub(lhs, rhs));
+    return vector_norm(vector_sub(a, b));
 }
 
 static void test_nearest_order_and_cap(void)
@@ -44,16 +44,16 @@ static void test_nearest_order_and_cap(void)
     };
     Kdtree *tree = kdtree_init(point, 4);
 
-    Vector pos = {0, 0, 0};
+    Vector p = {0, 0, 0};
 
     int idx[3];
-    test(kdtree_nearest(tree, pos, idx, 3) == 3);
+    test(kdtree_nearest(tree, p, idx, 3) == 3);
     test(idx[0] == 0);
     test(idx[1] == 1);
     test(idx[2] == 2);
 
     for (int i = 1; i < 3; i++) {
-        test(dist(point[idx[i - 1]], pos) <= dist(point[idx[i]], pos));
+        test(dist(point[idx[i - 1]], p) <= dist(point[idx[i]], p));
     }
 
     kdtree_deinit(tree);
@@ -78,10 +78,10 @@ static void test_duplicates(void)
     };
     Kdtree *tree = kdtree_init(point, 3);
 
-    Vector pos = {5, 5, 5};
+    Vector p = {5, 5, 5};
 
     int idx[4];
-    test(kdtree_nearest(tree, pos, idx, 2) == 2);
+    test(kdtree_nearest(tree, p, idx, 2) == 2);
     test(has_idx(idx, 2, 0));
     test(has_idx(idx, 2, 1));
 

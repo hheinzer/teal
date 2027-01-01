@@ -27,7 +27,7 @@ void sync_max(void *buf, int num, MPI_Datatype type);
 void sync_sum(void *buf, int num, MPI_Datatype type);
 
 // Global dot product of two distributed double arrays.
-double sync_dot(const double *lhs, const double *rhs, int num);
+double sync_dot(const double *a, const double *b, int num);
 
 // Global L2 norm of a distributed double array.
 double sync_norm(const double *buf, int num);

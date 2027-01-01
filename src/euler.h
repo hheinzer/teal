@@ -30,6 +30,6 @@ Convert euler_primitive, euler_conserved;
 Equations *euler_create(const Mesh *mesh);
 
 // Solve the exact Riemann problem for the Euler equations in x-direction and return the
-// state at `loc`, the distance from the initial jump divided by time.
+// state at `s`, the distance from the initial jump divided by time.
 EulerPrimitive euler_riemann(EulerPrimitive left, EulerPrimitive right, double gamma,
-                             double loc);
+                             double s);

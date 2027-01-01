@@ -63,11 +63,11 @@ void sync_sum(void *buf, int num, MPI_Datatype type)
     MPI_Allreduce(MPI_IN_PLACE, buf, num, type, MPI_SUM, sync.comm);
 }
 
-double sync_dot(const double *lhs, const double *rhs, int num)
+double sync_dot(const double *a, const double *b, int num)
 {
     double dot = 0;
     for (int i = 0; i < num; i++) {
-        dot += lhs[i] * rhs[i];
+        dot += a[i] * b[i];
     }
     sync_sum(&dot, 1, MPI_DOUBLE);
     return dot;

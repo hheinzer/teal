@@ -13,41 +13,41 @@ typedef struct {
     double norm;
 } VectorNorm;
 
-// Return `lhs + rhs`.
-Vector vector_add(Vector lhs, Vector rhs);
+// Return `a + b`.
+Vector vector_add(Vector a, Vector b);
 
-// Return `lhs - rhs`.
-Vector vector_sub(Vector lhs, Vector rhs);
+// Return `a - b`.
+Vector vector_sub(Vector a, Vector b);
 
-// Return `lhs * rhs`.
-Vector vector_mul(double lhs, Vector rhs);
+// Return `s * v`.
+Vector vector_mul(double s, Vector v);
 
-// Return `lhs / rhs`.
-Vector vector_div(Vector lhs, double rhs);
+// Return `v / s`.
+Vector vector_div(Vector v, double s);
 
-// Compute `lhs += rhs` in-place.
-void vector_iadd(Vector *lhs, Vector rhs);
+// Compute `a += b` in-place.
+void vector_iadd(Vector *a, Vector b);
 
-// Compute `lhs -= rhs` in-place.
-void vector_isub(Vector *lhs, Vector rhs);
+// Compute `a -= b` in-place.
+void vector_isub(Vector *a, Vector b);
 
-// Compute `lhs *= rhs` in-place.
-void vector_imul(Vector *lhs, double rhs);
+// Compute `v *= s` in-place.
+void vector_imul(Vector *v, double s);
 
-// Compute `lhs /= rhs` in-place.
-void vector_idiv(Vector *lhs, double rhs);
+// Compute `v /= s` in-place.
+void vector_idiv(Vector *v, double s);
 
 // Return the component-wise absolute value.
-Vector vector_abs(Vector vec);
+Vector vector_abs(Vector v);
 
 // Return the dot product.
-double vector_dot(Vector lhs, Vector rhs);
+double vector_dot(Vector a, Vector b);
 
 // Return the 2-norm.
-double vector_norm(Vector vec);
+double vector_norm(Vector v);
 
 // Return the squared 2-norm.
-double vector_norm2(Vector vec);
+double vector_norm2(Vector v);
 
 // Return the cross product.
-Vector vector_cross(Vector lhs, Vector rhs);
+Vector vector_cross(Vector a, Vector b);

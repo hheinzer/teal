@@ -5,33 +5,32 @@
 #include <stdlib.h>
 #include <string.h>
 
-int compare_int(const void *lhs_, const void *rhs_)
+int compare_int(const void *a_, const void *b_)
 {
-    const int *lhs = lhs_;
-    const int *rhs = rhs_;
-    return (*lhs > *rhs) - (*lhs < *rhs);
+    const int *a = a_;
+    const int *b = b_;
+    return (*a > *b) - (*a < *b);
 }
 
-int compare_long(const void *lhs_, const void *rhs_)
+int compare_long(const void *a_, const void *b_)
 {
-    const long *lhs = lhs_;
-    const long *rhs = rhs_;
-    return (*lhs > *rhs) - (*lhs < *rhs);
+    const long *a = a_;
+    const long *b = b_;
+    return (*a > *b) - (*a < *b);
 }
 
-int compare_double(const void *lhs_, const void *rhs_)
+int compare_double(const void *a_, const void *b_)
 {
-    const double *lhs = lhs_;
-    const double *rhs = rhs_;
-    return isgreater(*lhs, *rhs) - isless(*lhs, *rhs);
+    const double *a = a_;
+    const double *b = b_;
+    return isgreater(*a, *b) - isless(*a, *b);
 }
 
-int is_close(double lhs, double rhs)
+int is_close(double a, double b)
 {
     static const double abs_tol = 1e-8;
     static const double rel_tol = 1e-5;
-    return islessequal(fabs(lhs - rhs),
-                       fmax(abs_tol, rel_tol * fmax(fabs(lhs), fabs(rhs))));
+    return islessequal(fabs(a - b), fmax(abs_tol, rel_tol * fmax(fabs(a), fabs(b))));
 }
 
 void *copy(void *dst, const void *src, int num, size_t size)

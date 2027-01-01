@@ -17,10 +17,11 @@ static double timestep(const void *primitive, const double *property, double vol
 static void compute(void *primitive_, const double *property, Vector center,
                     double time, const void *context)
 {
-    double fac = 2 * M_PI;
+    double k = 2 * M_PI;
     Vector *velocity = primitive_;
-    velocity->x = sin(fac * center.x) * cos(fac * center.y) * cos(fac * center.z);
-    velocity->y = cos(fac * center.x) * sin(fac * center.y) * cos(fac * center.z);
+    double x = center.x, y = center.y, z = center.z;
+    velocity->x = sin(k * x) * cos(k * y) * cos(k * z);
+    velocity->y = cos(k * x) * sin(k * y) * cos(k * z);
     velocity->z = 0;
 }
 
@@ -52,17 +53,17 @@ static double test_gradient(int num)
     double error[stride];
     memset(error, 0, sizeof(error));
 
-    double fac = 2 * M_PI;
+    double k = 2 * M_PI;
     for (int i = 0; i < num_inner; i++) {
         double x = center[i].x, y = center[i].y, z = center[i].z;
 
         Vector exact[stride];
-        exact[0].x = fac * cos(fac * x) * cos(fac * y) * cos(fac * z);
-        exact[0].y = -fac * sin(fac * x) * sin(fac * y) * cos(fac * z);
-        exact[0].z = -fac * sin(fac * x) * cos(fac * y) * sin(fac * z);
-        exact[1].x = -fac * sin(fac * x) * sin(fac * y) * cos(fac * z);
-        exact[1].y = fac * cos(fac * x) * cos(fac * y) * cos(fac * z);
-        exact[1].z = -fac * cos(fac * x) * sin(fac * y) * sin(fac * z);
+        exact[0].x = k * cos(k * x) * cos(k * y) * cos(k * z);
+        exact[0].y = -k * sin(k * x) * sin(k * y) * cos(k * z);
+        exact[0].z = -k * sin(k * x) * cos(k * y) * sin(k * z);
+        exact[1].x = -k * sin(k * x) * sin(k * y) * cos(k * z);
+        exact[1].y = k * cos(k * x) * cos(k * y) * cos(k * z);
+        exact[1].z = -k * cos(k * x) * sin(k * y) * sin(k * z);
         exact[2] = (Vector){0, 0, 0};
 
         for (int j = 0; j < stride; j++) {
