@@ -60,6 +60,7 @@ The resulting VTKHDF files can be opened directly in ParaView.
 - Git and CMake (to download and build the dependencies)
 - Gmsh 5 or newer (to generate meshes from `.geo` files)
 - ParaView (to visualize the results)
+- Python with NumPy, Matplotlib, and PyVista (for the plot scripts; some also need SciPy, h5py, or pypdf)
 
 HDF5, METIS, and ParMETIS are downloaded and built automatically by the first `make`.
 
