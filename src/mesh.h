@@ -96,6 +96,10 @@ void mesh_modify(Mesh *mesh, void (*modify)(Vector *coord));
 // plane gets the suffix "-a", the part in front "-b". Call before `mesh_generate`.
 void mesh_split(Mesh *mesh, const char *entity, Vector root, Vector normal);
 
+// Return the index of an inner entity or a boundary by name; aborts if it does not
+// exist.
+int mesh_entity_index(const Mesh *mesh, const char *entity);
+
 // Generate derived connectivity/geometry fields; call before creating equations.
 void mesh_generate(Mesh *mesh);
 

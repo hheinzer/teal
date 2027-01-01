@@ -7,16 +7,6 @@
 #include "teal.h"
 #include "utils.h"
 
-static int entity_index(const Mesh *mesh, const char *entity)
-{
-    for (int i = 0; i < mesh->entities.off_boundary; i++) {
-        if (!strcmp(mesh->entities.name[i], entity)) {
-            return i;
-        }
-    }
-    teal_error("invalid entity (%s)", entity);
-}
-
 static int reorder_cells(Mesh *mesh, Vector root, Vector normal, int index)
 {
     int beg = mesh->entities.cell_off[index];
@@ -90,7 +80,7 @@ static void split_entity(Mesh *mesh, int index, int offset)
 void mesh_split(Mesh *mesh, const char *entity, Vector root, Vector normal)
 {
     assert(mesh && entity);
-    int index = entity_index(mesh, entity);
+    int index = mesh_entity_index(mesh, entity);
     int offset = reorder_cells(mesh, root, normal, index);
     split_entity(mesh, index, offset);
 }

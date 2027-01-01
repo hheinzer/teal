@@ -6,16 +6,6 @@
 #include "limiter.h"
 #include "teal.h"
 
-static int entity_index(const Mesh *mesh, const char *entity)
-{
-    for (int i = mesh->entities.num_inner; i < mesh->entities.off_boundary; i++) {
-        if (!strcmp(mesh->entities.name[i], entity)) {
-            return i;
-        }
-    }
-    teal_error("invalid entity (%s)", entity);
-}
-
 static void initialize_flux(const Equations *eqns, void *flux_, int index)
 {
     int *face_off = eqns->mesh->entities.face_off;
@@ -117,7 +107,10 @@ void equations_flux(const Equations *eqns, const char *entity, void *primitive,
 {
     assert(eqns && entity && primitive);
 
-    int index = entity_index(eqns->mesh, entity);
+    int index = mesh_entity_index(eqns->mesh, entity);
+    if (index < eqns->mesh->entities.num_inner) {
+        teal_error("invalid entity (%s)", entity);
+    }
 
     initialize_flux(eqns, convective, index);
     initialize_flux(eqns, viscous, index);

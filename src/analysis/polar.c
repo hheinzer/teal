@@ -1,7 +1,6 @@
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
-#include <string.h>
 
 #include "analysis.h"
 #include "euler.h"
@@ -9,16 +8,6 @@
 #include "mesh.h"
 #include "sync.h"
 #include "teal.h"
-
-static int entity_index(const Mesh *mesh, const char *entity)
-{
-    for (int i = 0; i < mesh->entities.off_boundary; i++) {
-        if (!strcmp(mesh->entities.name[i], entity)) {
-            return i;
-        }
-    }
-    teal_error("invalid entity (%s)", entity);
-}
 
 void analysis_polar(const Simulation *sim, const char *entity, const void *reference_,
                     double length, double time)
@@ -31,7 +20,7 @@ void analysis_polar(const Simulation *sim, const char *entity, const void *refer
     const Equations *eqns = sim->eqns;
     const EulerPrimitive *reference = reference_;
 
-    int index = entity_index(mesh, entity);
+    int index = mesh_entity_index(mesh, entity);
     int num = face_off[index + 1] - face_off[index];
 
     EulerConserved *convective = teal_calloc(num, sizeof(*convective));
