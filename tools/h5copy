@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 
 usage() {
-    echo "usage: $(basename "$0") INPUT OUTPUT"
+    cat << EOF
+usage: $(basename "$0") INPUT OUTPUT
+
+Copy an output file together with the mesh it links to into a single file.
+EOF
 }
 
 [ $# -eq 2 ] || {

@@ -1,7 +1,17 @@
 #!/usr/bin/env bash
 
 usage() {
-    echo "usage: $(basename "$0") [-n NTASKS] [-s] PROGRAM [ARGS ...]"
+    cat << EOF
+usage: $(basename "$0") [-n NTASKS] [-s] PROGRAM [ARGS ...]
+
+Run a program in gdb, which stops at crashes and at errors found by the sanitizers.
+Without -n, the program runs in the current terminal without mpirun.
+
+options:
+  -h         show this help message and exit
+  -n NTASKS  number of MPI ranks, each opens gdb in its own xterm window
+  -s         only open gdb for the first rank
+EOF
 }
 
 ntasks=0

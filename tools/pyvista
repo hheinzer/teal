@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+"""
+Render meshes and output files with PyVista. A single file opens in a window, where the
+key "k" prints the camera position for --camera and --keyframes. Several files are saved
+as images, which can be distributed over multiple MPI ranks with mpirun.
+"""
 
 import os
 import darkdetect
@@ -11,7 +16,7 @@ from mpi4py import MPI
 def parse_args():
     parser = ArgumentParser(
         usage="%(prog)s fnames [flags]",
-        description="Render a dataset using PyVista with optional filters.",
+        description=__doc__,
     )
     parser.add_argument(
         "fnames",

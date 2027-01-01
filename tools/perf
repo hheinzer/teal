@@ -1,7 +1,17 @@
 #!/usr/bin/env bash
 
 usage() {
-    echo "usage: $(basename "$0") [-n NTASKS] [-f FREQUENCY] PROGRAM [ARGS ...]"
+    cat << EOF
+usage: $(basename "$0") [-n NTASKS] [-f FREQUENCY] PROGRAM [ARGS ...]
+
+Profile a program with perf. Writes the samples to PROGRAM_perf.dat, a text report to
+PROGRAM_perf.out, and a call graph to PROGRAM_perf.pdf.
+
+options:
+  -h            show this help message and exit
+  -n NTASKS     number of MPI ranks (default: 1)
+  -f FREQUENCY  number of samples per second (default: 200)
+EOF
 }
 
 ntasks=1

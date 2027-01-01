@@ -1,7 +1,16 @@
 #!/usr/bin/env bash
 
 usage() {
-    echo "usage: $(basename "$0") [-r RATE] [-o OUTPUT] FILE [FILE ...]"
+    cat << EOF
+usage: $(basename "$0") [-r RATE] [-o OUTPUT] FILE [FILE ...]
+
+Combine images into an H.264 video with 25 frames per second.
+
+options:
+  -h         show this help message and exit
+  -r RATE    number of images per second (default: 25)
+  -o OUTPUT  output file (default: out.mp4 in the folder of the first image)
+EOF
 }
 
 rate=25
