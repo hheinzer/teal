@@ -2,5 +2,6 @@ obj
 bin
 *.vtkhdf
 *.msh
+compile_commands.json
 ext/*
 !ext/install.sh
