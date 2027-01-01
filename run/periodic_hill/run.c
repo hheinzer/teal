@@ -30,7 +30,7 @@ int main(int argc, char **argv)
     Triple periodic = {.x = 1, .y = 0};
     Mesh *mesh = mesh_create(min_coord, max_coord, num_cells, periodic);
 
-    for (long i = 0; i < mesh->nodes.num; i++) {
+    for (int i = 0; i < mesh->nodes.num; i++) {
         Vector *coord = &mesh->nodes.coord[i];
         double a = 4.5, b = 3.5, c = 1.0 / 6;
         coord->y += c * (3 - coord->y) * (1 + tanh(b * (fabs(coord->x - a) - b)));

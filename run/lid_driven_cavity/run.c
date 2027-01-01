@@ -25,7 +25,7 @@ int main(int argc, char **argv)
     Triple num_cells = {.x = 100, .y = 100};
     Mesh *mesh = mesh_create(min_coord, max_coord, num_cells, (Triple){0});
 
-    for (long i = 0; i < mesh->nodes.num; i++) {
+    for (int i = 0; i < mesh->nodes.num; i++) {
         Vector *coord = &mesh->nodes.coord[i];
         double beta = 2;
         coord->x = (1 + (tanh(beta * ((2 * coord->x) - 1)) / tanh(beta))) / 2;

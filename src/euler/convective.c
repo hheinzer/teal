@@ -88,7 +88,7 @@ static void entropy_fix(double eigenvalue[3], Euler left, Euler right, double ga
         right.velocity.x + speed_of_sound_r,
     };
 
-    for (long i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; i++) {
         double lambda = eigenvalue[i];
         double delta =
             fmax(0, fmax(lambda - eigenvalue_l[i], eigenvalue_r[i] - lambda));
@@ -201,9 +201,9 @@ static void roe(void *flux_, const void *left_, const void *right_,
         wave_strength[4] * eigenvalue[2],
     };
 
-    for (long i = 0; i < 5; i++) {
+    for (int i = 0; i < 5; i++) {
         dissipation[i] = 0;
-        for (long j = 0; j < 5; j++) {
+        for (int j = 0; j < 5; j++) {
             dissipation[i] += eigenvector[i][j] * characteristic[j];
         }
     }

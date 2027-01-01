@@ -202,10 +202,10 @@ static void farfield(void *outer_, const void *inner_, const double *property,
     double characteristic_i[5];
     double characteristic_g[5];
 
-    for (long i = 0; i < 5; i++) {
+    for (int i = 0; i < 5; i++) {
         characteristic_i[i] = 0;
         characteristic_g[i] = 0;
-        for (long j = 0; j < 5; j++) {
+        for (int j = 0; j < 5; j++) {
             characteristic_i[i] += eigenvector_inv[i][j] * conserved_i[j];
             characteristic_g[i] += eigenvector_inv[i][j] * conserved_g[j];
         }
@@ -265,9 +265,9 @@ static void farfield(void *outer_, const void *inner_, const double *property,
         },
     };
 
-    for (long i = 0; i < 5; i++) {
+    for (int i = 0; i < 5; i++) {
         conserved_g[i] = 0;
-        for (long j = 0; j < 5; j++) {
+        for (int j = 0; j < 5; j++) {
             conserved_g[i] += eigenvector[i][j] * characteristic_g[j];
         }
     }

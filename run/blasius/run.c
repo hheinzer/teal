@@ -13,7 +13,7 @@ int main(int argc, char **argv)
     Triple num_cells = {.x = 75, .y = 75};
     Mesh *mesh = mesh_create(min_coord, max_coord, num_cells, (Triple){0});
 
-    for (long i = 0; i < mesh->nodes.num; i++) {
+    for (int i = 0; i < mesh->nodes.num; i++) {
         Vector *coord = &mesh->nodes.coord[i];
         double beta = 3;
         coord->x = copysign(expm1(beta * fabs(coord->x)) / expm1(beta), coord->x);
