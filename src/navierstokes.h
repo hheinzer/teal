@@ -26,5 +26,6 @@ Timestep navierstokes_timestep;
 ViscousSelect navierstokes_viscous;
 BoundarySelect navierstokes_boundary;
 
-// Create an Navier-Stokes equation system.
+// Create a Navier-Stokes equation system; uses the defaults of the Euler equations and
+// the "central" viscous flux. The dynamic viscosity is zero until it is set.
 Equations *navierstokes_create(const Mesh *mesh);

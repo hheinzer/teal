@@ -4,7 +4,8 @@
 
 typedef struct Simulation Simulation;
 
-// Advance the solution by one time step; returns the step size taken.
+// Advance the solution by one time step of at most `max_step`; returns the step size
+// before applying this limit.
 typedef double Advance(const Equations *eqns, double *time, void *residual,
                        double max_step, double courant, const void *context);
 
@@ -60,7 +61,8 @@ struct Simulation {
     SimulationMonitor monitor;
 };
 
-// Create a simulation driver bound to an equation system with an output file prefix.
+// Create a simulation driver bound to an equation system with an output file prefix; an
+// empty prefix disables output files.
 Simulation *simulation_create(const Equations *eqns, const char *prefix);
 
 // Set the maximum simulation time (physical).
@@ -69,18 +71,20 @@ void simulation_set_max_time(Simulation *sim, double time);
 // Set the output interval in simulation time (physical).
 void simulation_set_out_time(Simulation *sim, double time);
 
-// Set the maximum number of time steps.
+// Set the maximum number of time steps; a restart counts from zero.
 void simulation_set_max_iter(Simulation *sim, int iter);
 
 // Set the output interval in time steps.
 void simulation_set_out_iter(Simulation *sim, int iter);
 
-// Set a convergence threshold for a residual by name, e.g. "density", "momentum-x", or
-// "maximum".
+// Stop the simulation once a residual falls below a threshold; select the residual by
+// name, e.g. "density", "momentum-x", or "maximum".
 void simulation_set_termination(Simulation *sim, const char *condition,
                                 double threshold);
 
-// Select the time advancement scheme by name with a Courant number.
+// Select the time advancement scheme by name with a Courant number: "euler", "lserk",
+// or "implicit euler". Pass `RungeKutta` or `NewtonKrylov` options for the last two as
+// `context`, or `0` for the defaults.
 void simulation_set_advance(Simulation *sim, const char *name, double courant,
                             const void *context);
 
@@ -90,7 +94,8 @@ void simulation_set_monitor(Simulation *sim, Monitor *monitor, int iter);
 // Print a summary of the simulation configuration.
 void simulation_summary(const Simulation *sim);
 
-// Run the simulation to completion and return the final time.
+// Run the simulation until a limit, convergence, or a signal (`SIGINT`, `SIGTERM`, or
+// `SIGUSR1`) stops it; returns the final time.
 double simulation_run(Simulation *sim);
 
 // Release all simulation resources.

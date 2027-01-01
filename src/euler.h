@@ -25,9 +25,11 @@ ConvectiveSelect euler_convective;
 BoundarySelect euler_boundary;
 Convert euler_primitive, euler_conserved;
 
-// Create an Euler equation system.
+// Create an Euler equation system; uses second order, the "hllc" flux, and the "minmod"
+// limiter by default.
 Equations *euler_create(const Mesh *mesh);
 
-// Solve the exact Riemann problem for the Euler equations.
+// Solve the exact Riemann problem for the Euler equations in x-direction and return the
+// state at `loc`, the distance from the initial jump divided by time.
 EulerPrimitive euler_riemann(EulerPrimitive left, EulerPrimitive right, double gamma,
                              double loc);

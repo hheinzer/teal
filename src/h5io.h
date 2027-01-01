@@ -2,7 +2,7 @@
 
 #include <hdf5.h>
 
-// Open an HDF5 file in read-only mode.
+// Open an HDF5 file in read-only mode; all h5io functions must be called on all ranks.
 hid_t h5io_file_open(const char *fname);
 
 // Create or truncate an HDF5 file.
@@ -30,11 +30,13 @@ void h5io_attribute_write(const char *name, const void *buf, int num, hid_t type
 // Return the total number of rows of a dataset.
 long h5io_dataset_num(const char *name, hid_t loc);
 
-// Read a dataset slice of shape `[num, len]` (or `[num]` if `len == 1`).
+// Read a dataset slice of shape `[num, len]` (or `[num]` if `len == 1`) per rank in
+// rank order.
 void h5io_dataset_read(const char *name, void *buf, int num, int len, hid_t type,
                        hid_t loc);
 
-// Write a dataset slice of shape `[num, len]` (or `[num]` if `len == 1`).
+// Write a dataset slice of shape `[num, len]` (or `[num]` if `len == 1`) per rank in
+// rank order.
 void h5io_dataset_write(const char *name, const void *buf, int num, int len, hid_t type,
                         hid_t loc);
 
