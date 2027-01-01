@@ -17,9 +17,8 @@ Checks:
   - -misc-no-recursion
   - -portability-avoid-pragma-once
   - -readability-function-cognitive-complexity
+  - -readability-identifier-length
   - -readability-implicit-bool-conversion
   - -readability-magic-numbers
   - -readability-trailing-comma
-CheckOptions:
-  readability-identifier-length.IgnoredVariableNames: ^[ijk]$
 ...

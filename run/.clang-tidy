@@ -2,6 +2,5 @@
 InheritParentConfig: true
 Checks:
   - -misc-unused-parameters
-  - -readability-identifier-length
   - -readability-isolate-declaration
 ...
