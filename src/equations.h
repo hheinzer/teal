@@ -148,8 +148,9 @@ void equations_set_convective_flux(Equations *eqns, const char *name);
 // Select the viscous flux scheme by name; `0` switches it off.
 void equations_set_viscous_flux(Equations *eqns, const char *name);
 
-// Select the gradient limiter by name, "minmod" or "venkatakrishnan"; `0` switches it
-// off. Only "venkatakrishnan" uses the coefficient, larger values limit less.
+// Select the gradient limiter by name, "barth jespersen" (alias "minmod") or
+// "venkatakrishnan"; `0` switches it off. Only "venkatakrishnan" uses the coefficient,
+// larger values limit less.
 void equations_set_limiter(Equations *eqns, const char *name, double coefficient);
 
 // Set the boundary condition for an entity by name; "custom" uses `compute` instead.

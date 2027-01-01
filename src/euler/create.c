@@ -65,7 +65,7 @@ Equations *euler_create(const Mesh *mesh)
 
     equations_set_space_order(eqns, 2);
     equations_set_convective_flux(eqns, "hllc");
-    equations_set_limiter(eqns, "minmod", 0);
+    equations_set_limiter(eqns, "barth jespersen", 0);
 
     return eqns;
 }
