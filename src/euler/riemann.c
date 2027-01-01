@@ -5,13 +5,13 @@
 #include "teal.h"
 
 static const double pvrs_threshold = 2;
-static const double prel_tolerance = 1e-6;
+static const double rel_tol = 1e-6;
 static const int max_newton = 20;
 
-static double guess_pressure(EulerPrimitive left, EulerPrimitive right, double left_c,
-                             double right_c, const double *g)
+static double guess_pressure(EulerPrimitive left, EulerPrimitive right, double c_l,
+                             double c_r, const double *g)
 {
-    double cup = (left.density + right.density) * (left_c + right_c) / 4;
+    double cup = (left.density + right.density) * (c_l + c_r) / 4;
     double diff = left.velocity.x - right.velocity.x;
     double pvrs =
         fmax((left.pressure + right.pressure) + (diff * cup), state_floor) / 2;
@@ -25,11 +25,11 @@ static double guess_pressure(EulerPrimitive left, EulerPrimitive right, double l
 
     if (pvrs < pmin) {  // two-rarefaction estimate (pressure drops on both sides)
         double ratio = pow(left.pressure / right.pressure, g[1]);
-        double guess = ((ratio * left.velocity.x / left_c) +
-                        (right.velocity.x / right_c) + (g[4] * (ratio - 1))) /
-                       ((ratio / left_c) + (1 / right_c));
-        double theta_l = 1 + (g[7] * (left.velocity.x - guess) / left_c);
-        double theta_r = 1 + (g[7] * (guess - right.velocity.x) / right_c);
+        double guess = ((ratio * left.velocity.x / c_l) + (right.velocity.x / c_r) +
+                        (g[4] * (ratio - 1))) /
+                       ((ratio / c_l) + (1 / c_r));
+        double theta_l = 1 + (g[7] * (left.velocity.x - guess) / c_l);
+        double theta_r = 1 + (g[7] * (guess - right.velocity.x) / c_r);
         return ((left.pressure * pow(theta_l, g[3])) +
                 (right.pressure * pow(theta_r, g[3]))) /
                2;
@@ -42,41 +42,41 @@ static double guess_pressure(EulerPrimitive left, EulerPrimitive right, double l
            (scale_l + scale_r);
 }
 
-static void prefun(double *state_f, double *state_df, double pold, EulerPrimitive state,
-                   double state_c, const double *g)
+static void prefun(double *f, double *df, double pold, EulerPrimitive state, double c,
+                   const double *g)
 {
     if (pold <= state.pressure) {  // rarefaction
         double ratio = pold / state.pressure;
-        *state_f = g[4] * state_c * (pow(ratio, g[1]) - 1);
-        *state_df = (1 / (state.density * state_c)) * pow(ratio, -g[2]);
+        *f = g[4] * c * (pow(ratio, g[1]) - 1);
+        *df = (1 / (state.density * c)) * pow(ratio, -g[2]);
     }
     else {  // shock
         double a = g[5] / state.density;
         double b = g[6] * state.pressure;
         double root = sqrt(a / (b + pold));
-        *state_f = (pold - state.pressure) * root;
-        *state_df = (1 - ((pold - state.pressure) / (b + pold) / 2)) * root;
+        *f = (pold - state.pressure) * root;
+        *df = (1 - ((pold - state.pressure) / (b + pold) / 2)) * root;
     }
 }
 
-static void solve(double *star_u, double *star_p, EulerPrimitive left,
-                  EulerPrimitive right, double left_c, double right_c, const double *g)
+static void solve(double *u_star, double *p_star, EulerPrimitive left,
+                  EulerPrimitive right, double c_l, double c_r, const double *g)
 {
     double diff = right.velocity.x - left.velocity.x;
-    double pold = guess_pressure(left, right, left_c, right_c, g);
+    double pold = guess_pressure(left, right, c_l, c_r, g);
     for (int iter = 0; iter < max_newton; iter++) {
-        double left_f;
-        double left_df;
-        prefun(&left_f, &left_df, pold, left, left_c, g);
+        double f_l;
+        double df_l;
+        prefun(&f_l, &df_l, pold, left, c_l, g);
 
-        double right_f;
-        double right_df;
-        prefun(&right_f, &right_df, pold, right, right_c, g);
+        double f_r;
+        double df_r;
+        prefun(&f_r, &df_r, pold, right, c_r, g);
 
-        double pnew = pold - ((left_f + right_f + diff) / (left_df + right_df));
-        if (2 * fabs((pnew - pold) / (pnew + pold)) <= prel_tolerance) {
-            *star_u = (left.velocity.x + right.velocity.x + right_f - left_f) / 2;
-            *star_p = pnew;
+        double pnew = pold - ((f_l + f_r + diff) / (df_l + df_r));
+        if (2 * fabs((pnew - pold) / (pnew + pold)) <= rel_tol) {
+            *u_star = (left.velocity.x + right.velocity.x + f_r - f_l) / 2;
+            *p_star = pnew;
             return;
         }
         pold = fmax(state_floor, pnew);
@@ -84,82 +84,82 @@ static void solve(double *star_u, double *star_p, EulerPrimitive left,
     teal_error("newton solver did not converge (%d)", max_newton);
 }
 
-static EulerPrimitive sample(EulerPrimitive left, EulerPrimitive right, double left_c,
-                             double right_c, double star_u, double star_p,
-                             const double *g, double s)
+static EulerPrimitive sample(EulerPrimitive left, EulerPrimitive right, double c_l,
+                             double c_r, double u_star, double p_star, const double *g,
+                             double s)
 {
-    if (s <= star_u) {
-        if (star_p <= left.pressure) {  // left rarefaction
-            double s_head = left.velocity.x - left_c;
+    if (s <= u_star) {
+        if (p_star <= left.pressure) {  // left rarefaction
+            double s_head = left.velocity.x - c_l;
             if (s <= s_head) {
                 return left;
             }
 
-            double star_c = left_c * pow(star_p / left.pressure, g[1]);
-            double s_tail = star_u - star_c;
+            double c_star = c_l * pow(p_star / left.pressure, g[1]);
+            double s_tail = u_star - c_star;
             if (s > s_tail) {
                 return (EulerPrimitive){
-                    .density = left.density * pow(star_p / left.pressure, 1 / g[0]),
-                    .velocity = {.x = star_u},
-                    .pressure = star_p,
+                    .density = left.density * pow(p_star / left.pressure, 1 / g[0]),
+                    .velocity = {.x = u_star},
+                    .pressure = p_star,
                 };
             }
 
-            double fan_c = g[5] * (left_c + (g[7] * (left.velocity.x - s)));
+            double c_fan = g[5] * (c_l + (g[7] * (left.velocity.x - s)));
             return (EulerPrimitive){
-                .density = left.density * pow(fan_c / left_c, g[4]),
-                .velocity = {.x = g[5] * (left_c + (g[7] * left.velocity.x) + s)},
-                .pressure = left.pressure * pow(fan_c / left_c, g[3]),
+                .density = left.density * pow(c_fan / c_l, g[4]),
+                .velocity = {.x = g[5] * (c_l + (g[7] * left.velocity.x) + s)},
+                .pressure = left.pressure * pow(c_fan / c_l, g[3]),
             };
         }
 
         // left shock
-        double ratio = star_p / left.pressure;
-        double s_shock = left.velocity.x - (left_c * sqrt((g[2] * ratio) + g[1]));
+        double ratio = p_star / left.pressure;
+        double s_shock = left.velocity.x - (c_l * sqrt((g[2] * ratio) + g[1]));
         if (s <= s_shock) {
             return left;
         }
         return (EulerPrimitive){
             .density = left.density * (ratio + g[6]) / ((ratio * g[6]) + 1),
-            .velocity = {.x = star_u},
-            .pressure = star_p,
+            .velocity = {.x = u_star},
+            .pressure = p_star,
         };
     }
 
-    if (star_p > right.pressure) {  // right shock
-        double ratio = star_p / right.pressure;
-        double s_shock = right.velocity.x + (right_c * sqrt((g[2] * ratio) + g[1]));
+    if (p_star > right.pressure) {  // right shock
+        double ratio = p_star / right.pressure;
+        double s_shock = right.velocity.x + (c_r * sqrt((g[2] * ratio) + g[1]));
         if (s >= s_shock) {
             return right;
         }
         return (EulerPrimitive){
             .density = right.density * (ratio + g[6]) / ((ratio * g[6]) + 1),
-            .velocity = {.x = star_u},
-            .pressure = star_p,
+            .velocity = {.x = u_star},
+            .pressure = p_star,
         };
     }
 
     // right rarefaction
-    double s_head = right.velocity.x + right_c;
+    double s_head = right.velocity.x + c_r;
     if (s >= s_head) {
         return right;
     }
 
-    double star_c = right_c * pow(star_p / right.pressure, g[1]);
-    double s_tail = star_u + star_c;
+    double c_star = c_r * pow(p_star / right.pressure, g[1]);
+    double s_tail = u_star + c_star;
     if (s <= s_tail) {
         return (EulerPrimitive){
-            .density = right.density * pow(star_p / right.pressure, 1 / g[0]),
-            .velocity = {.x = star_u},
-            .pressure = star_p,
+            .density = right.density * pow(p_star / right.pressure, 1 / g[0]),
+            .velocity = {.x = u_star},
+            .pressure = p_star,
         };
     }
 
-    double fan_c = g[5] * (right_c - (g[7] * (right.velocity.x - s)));
+    double c_fan = g[5] * (c_r - (g[7] * (right.velocity.x - s)));
     return (EulerPrimitive){
-        .density = right.density * pow(fan_c / right_c, g[4]),
-        .velocity = {.x = g[5] * (-right_c + (g[7] * right.velocity.x) + s)},
-        .pressure = right.pressure * pow(fan_c / right_c, g[3]),
+        .density = right.density * pow(c_fan / c_r, g[4]),
+        .velocity = {.x = g[5] * (-c_r + (g[7] * right.velocity.x) + s)},
+        .pressure = right.pressure * pow(c_fan / c_r, g[3]),
     };
 }
 
@@ -179,19 +179,18 @@ EulerPrimitive euler_riemann(EulerPrimitive left, EulerPrimitive right, double g
         gamma - 1,
     };
 
-    double left_c = sqrt(gamma * left.pressure / left.density);
-    double right_c = sqrt(gamma * right.pressure / right.density);
-    if (g[4] * (left_c + right_c) <= (right.velocity.x - left.velocity.x)) {
+    double c_l = sqrt(gamma * left.pressure / left.density);
+    double c_r = sqrt(gamma * right.pressure / right.density);
+    if (g[4] * (c_l + c_r) <= (right.velocity.x - left.velocity.x)) {
         teal_error("vacuum state detected in riemann solver");
     }
 
-    double star_u;
-    double star_p;
-    solve(&star_u, &star_p, left, right, left_c, right_c, g);
+    double u_star;
+    double p_star;
+    solve(&u_star, &p_star, left, right, c_l, c_r, g);
 
-    EulerPrimitive solution =
-        sample(left, right, left_c, right_c, star_u, star_p, g, s);
-    if (s <= star_u) {
+    EulerPrimitive solution = sample(left, right, c_l, c_r, u_star, p_star, g, s);
+    if (s <= u_star) {
         solution.velocity.y = left.velocity.y;
         solution.velocity.z = left.velocity.z;
     }

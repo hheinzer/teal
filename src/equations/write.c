@@ -8,11 +8,11 @@
 #include "sync.h"
 #include "teal.h"
 
-static void link_mesh_data(const char *name, hid_t loc)
+static void link_mesh_data(const char *prefix, hid_t loc)
 {
     String lname;
-    char *slash = strrchr(name, '/');
-    sprintf(lname, "%s_%05d_mesh.hdf", slash ? (slash + 1) : name,
+    char *slash = strrchr(prefix, '/');
+    sprintf(lname, "%s_%05d_mesh.hdf", slash ? (slash + 1) : prefix,
             teal_restart_index());
 
     h5io_link_create(lname, "/VTKHDF/NumberOfPoints", "NumberOfPoints", loc);
@@ -125,12 +125,12 @@ static void write_cell_data(const Equations *eqns, double time, int num_cells,
     h5io_group_close(group);
 }
 
-void equations_write(const Equations *eqns, const char *name, double time, int index)
+void equations_write(const Equations *eqns, const char *prefix, double time, int index)
 {
-    assert(eqns && name);
+    assert(eqns && prefix);
 
     String fname;
-    sprintf(fname, "%s_%05d.hdf", name, index);
+    sprintf(fname, "%s_%05d.hdf", prefix, index);
 
     hid_t file = h5io_file_create(fname);
     hid_t vtkhdf = h5io_group_create("VTKHDF", file);
@@ -138,7 +138,7 @@ void equations_write(const Equations *eqns, const char *name, double time, int i
     h5io_attribute_write("Version", (int[]){1, 0}, 2, H5T_NATIVE_INT, vtkhdf);
     h5io_attribute_write("Type", "UnstructuredGrid", 16, H5T_C_S1, vtkhdf);
 
-    link_mesh_data(name, vtkhdf);
+    link_mesh_data(prefix, vtkhdf);
     write_field_data(eqns, time, vtkhdf);
 
     int num_cells = eqns->mesh->cells.off_periodic;

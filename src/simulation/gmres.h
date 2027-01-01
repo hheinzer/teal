@@ -7,4 +7,4 @@
 // step size proportional to `fd_scale`; `norm` is the L2 norm of `residual`.
 void gmres(const Equations *eqns, const void *conserved, const void *derivative,
            const void *residual, void *increment, double time, double step, double norm,
-           double fd_scale, const NewtonKrylov *ctx);
+           double fd_scale, const NewtonKrylov *context);

@@ -177,8 +177,8 @@ static void validate_faces(const Mesh *mesh)
         ensure(is_close(vector_dot(mesh->faces.basis[i].z, mesh->faces.basis[i].x), 0));
         int left = mesh->faces.cell_idx[i].left;
         int right = mesh->faces.cell_idx[i].right;
-        Vector delta = vector_sub(mesh->cells.center[right], mesh->cells.center[left]);
-        double normal_projection = vector_dot(mesh->faces.basis[i].x, delta);
+        Vector d = vector_sub(mesh->cells.center[right], mesh->cells.center[left]);
+        double normal_projection = vector_dot(mesh->faces.basis[i].x, d);
         ensure(normal_projection > 0);
     }
 }

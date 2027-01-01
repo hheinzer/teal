@@ -212,9 +212,9 @@ void equations_flux(const Equations *eqns, const char *entity, void *primitive,
 // primitive variable.
 void equations_norm(const Equations *eqns, void *norm, double time);
 
-// Write primitive variables and optional reference solution to `<name>_<index>.hdf`,
+// Write primitive variables and optional reference solution to `<prefix>_<index>.hdf`,
 // which links to the file written by `mesh_write`.
-void equations_write(const Equations *eqns, const char *name, double time, int index);
+void equations_write(const Equations *eqns, const char *prefix, double time, int index);
 
 // Read time, properties, and primitive variables from an output file; each cell takes
 // the values of the nearest cell in the file, so the mesh can differ.

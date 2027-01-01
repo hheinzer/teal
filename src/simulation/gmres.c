@@ -53,10 +53,10 @@ static void matvec(const Equations *eqns, const void *conserved_,
 
 void gmres(const Equations *eqns, const void *conserved_, const void *derivative_,
            const void *residual_, void *increment_, double time, double step,
-           double norm, double fd_scale, const NewtonKrylov *ctx)
+           double norm, double fd_scale, const NewtonKrylov *context)
 {
-    double tol = ctx->krylov_tolerance;
-    int dim = ctx->krylov_dimension;
+    double tol = context->krylov_tolerance;
+    int dim = context->krylov_dimension;
 
     int num_inner = eqns->mesh->cells.num_inner;
     int stride_c = eqns->conserved.stride;

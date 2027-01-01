@@ -194,12 +194,12 @@ static void write_cell_data(const Mesh *mesh, int num_cells, hid_t loc)
     teal_free(rank);
 }
 
-void mesh_write(const Mesh *mesh, const char *name)
+void mesh_write(const Mesh *mesh, const char *prefix)
 {
-    assert(mesh && name);
+    assert(mesh && prefix);
 
     String fname;
-    sprintf(fname, "%s_%05d_mesh.hdf", name, teal_restart_index());
+    sprintf(fname, "%s_%05d_mesh.hdf", prefix, teal_restart_index());
 
     hid_t file = h5io_file_create(fname);
     hid_t vtkhdf = h5io_group_create("VTKHDF", file);

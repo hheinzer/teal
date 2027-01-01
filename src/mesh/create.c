@@ -159,10 +159,10 @@ static void create_nodes(Mesh *mesh, Vector min_coord, Vector max_coord,
     int num_nodes = (num_cells.x + 1) * (num_cells.y + 1) * (num_cells.z + 1);
     Vector *coord = teal_calloc(num_nodes, sizeof(*coord));
 
-    Vector del_coord = vector_sub(max_coord, min_coord);
-    del_coord.x /= num_cells.x;
-    del_coord.y /= num_cells.y;
-    del_coord.z /= num_cells.z;
+    Vector width = vector_sub(max_coord, min_coord);
+    width.x /= num_cells.x;
+    width.y /= num_cells.y;
+    width.z /= num_cells.z;
 
     int num = 0;
     int num_inner = 0;
@@ -173,9 +173,9 @@ static void create_nodes(Mesh *mesh, Vector min_coord, Vector max_coord,
                     !(k == 0 && coords[2])) {
                     num_inner += 1;
                 }
-                coord[num].x = min_coord.x + (i * del_coord.x);
-                coord[num].y = min_coord.y + (j * del_coord.y);
-                coord[num].z = min_coord.z + (k * del_coord.z);
+                coord[num].x = min_coord.x + (i * width.x);
+                coord[num].y = min_coord.y + (j * width.y);
+                coord[num].z = min_coord.z + (k * width.z);
                 num += 1;
             }
         }
@@ -321,18 +321,18 @@ static void create_cells(Mesh *mesh, Triple num_cells, const int *dims,
         teal_realloc(node_idx, node_off[mesh->cells.num], sizeof(*node_idx));
 }
 
-static Vector compute_translation(Vector del_coord, int idx)
+static Vector compute_translation(Vector extent, int idx)
 {
     double sign = (idx % 2 == 0) ? -1 : +1;
     switch (idx / 2) {
-        case 0: return (Vector){sign * del_coord.x, 0, 0};
-        case 1: return (Vector){0, sign * del_coord.y, 0};
-        case 2: return (Vector){0, 0, sign * del_coord.z};
+        case 0: return (Vector){sign * extent.x, 0, 0};
+        case 1: return (Vector){0, sign * extent.y, 0};
+        case 2: return (Vector){0, 0, sign * extent.z};
         default: teal_error("invalid index (%d)", idx);
     }
 }
 
-static void create_entities(Mesh *mesh, Triple num_cells, Vector del_coord,
+static void create_entities(Mesh *mesh, Triple num_cells, Vector extent,
                             const int *dims, const int *periods, const int *coords,
                             const int *neighbor, int ndims)
 {
@@ -370,7 +370,7 @@ static void create_entities(Mesh *mesh, Triple num_cells, Vector del_coord,
                 cell_off[num + 1] += num_cells_side(num_cells, i);
             }
             rotation[num].x.x = rotation[num].y.y = rotation[num].z.z = 1;
-            translation[num] = compute_translation(del_coord, i);
+            translation[num] = compute_translation(extent, i);
             num += 1;
         }
     }
@@ -565,7 +565,7 @@ Mesh *mesh_create(Vector min_coord, Vector max_coord, Triple num_cells, Triple p
         MPI_Cart_shift(sync.comm, i, 1, &neighbor[(2 * i) + 0], &neighbor[(2 * i) + 1]);
     }
 
-    Vector del_coord = vector_sub(max_coord, min_coord);
+    Vector extent = vector_sub(max_coord, min_coord);
     split_bounds(&min_coord.x, &max_coord.x, &num_cells.x, 0, dims, coords, ndims);
     split_bounds(&min_coord.y, &max_coord.y, &num_cells.y, 1, dims, coords, ndims);
     split_bounds(&min_coord.z, &max_coord.z, &num_cells.z, 2, dims, coords, ndims);
@@ -573,7 +573,7 @@ Mesh *mesh_create(Vector min_coord, Vector max_coord, Triple num_cells, Triple p
     Mesh *mesh = teal_calloc(1, sizeof(*mesh));
     create_nodes(mesh, min_coord, max_coord, num_cells, dims, coords, neighbor);
     create_cells(mesh, num_cells, dims, coords, neighbor, ndims);
-    create_entities(mesh, num_cells, del_coord, dims, periods, coords, neighbor, ndims);
+    create_entities(mesh, num_cells, extent, dims, periods, coords, neighbor, ndims);
     create_neighbors(mesh, num_cells, dims, coords, neighbor, ndims);
 
     reorder_nodes(mesh, num_cells, coords);

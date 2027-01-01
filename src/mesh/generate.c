@@ -806,9 +806,9 @@ static void compute_face_corrections(Mesh *mesh)
     for (int i = 0; i < mesh->faces.num; i++) {
         int left = mesh->faces.cell_idx[i].left;
         int right = mesh->faces.cell_idx[i].right;
-        Vector delta = vector_sub(mesh->cells.center[right], mesh->cells.center[left]);
-        correction[i].norm = vector_norm(delta);
-        correction[i].unit = vector_div(delta, correction[i].norm);
+        Vector d = vector_sub(mesh->cells.center[right], mesh->cells.center[left]);
+        correction[i].norm = vector_norm(d);
+        correction[i].unit = vector_div(d, correction[i].norm);
     }
     mesh->faces.correction = correction;
 }

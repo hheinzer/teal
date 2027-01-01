@@ -105,9 +105,9 @@ void mesh_validate(const Mesh *mesh);
 // Print a global mesh summary.
 void mesh_summary(const Mesh *mesh);
 
-// Write mesh and derived data to `<name>_<index>_mesh.hdf`, where the index is zero
+// Write mesh and derived data to `<prefix>_<index>_mesh.hdf`, where the index is zero
 // without a restart.
-void mesh_write(const Mesh *mesh, const char *name);
+void mesh_write(const Mesh *mesh, const char *prefix);
 
 // Release all mesh resources.
 void mesh_destroy(Mesh *mesh);

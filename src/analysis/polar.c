@@ -31,8 +31,8 @@ void analysis_polar(const Simulation *sim, const char *entity, const void *refer
     const Equations *eqns = sim->eqns;
     const EulerPrimitive *reference = reference_;
 
-    int idx = entity_index(mesh, entity);
-    int num = face_off[idx + 1] - face_off[idx];
+    int index = entity_index(mesh, entity);
+    int num = face_off[index + 1] - face_off[index];
 
     EulerConserved *convective = teal_calloc(num, sizeof(*convective));
     EulerConserved *viscous = teal_calloc(num, sizeof(*viscous));
@@ -44,7 +44,7 @@ void analysis_polar(const Simulation *sim, const char *entity, const void *refer
     Vector coef = {0};
     double dynamic_pressure =
         reference->density * vector_norm2(reference->velocity) / 2;
-    for (int i = face_off[idx], j = 0; i < face_off[idx + 1]; i++, j++) {
+    for (int i = face_off[index], j = 0; i < face_off[index + 1]; i++, j++) {
         double area = mesh->faces.area[i];
         Vector normal = mesh->faces.basis[i].x;
         Vector pressure =

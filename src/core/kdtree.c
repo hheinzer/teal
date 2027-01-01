@@ -151,7 +151,7 @@ static void quickselect(Kdtree *self, int beg, int end, int mid, int axis)
     }
 }
 
-static Node *build_nodes(Kdtree *self, Node **next, int beg, int end)
+static Node *build_r(Kdtree *self, Node **next, int beg, int end)
 {
     Node *node = (*next)++;
     node->beg = beg;
@@ -166,8 +166,8 @@ static Node *build_nodes(Kdtree *self, Node **next, int beg, int end)
     int axis = choose_axis(node);
     quickselect(self, beg, end, mid, axis);
 
-    node->left = build_nodes(self, next, beg, mid);
-    node->right = build_nodes(self, next, mid, end);
+    node->left = build_r(self, next, beg, mid);
+    node->right = build_r(self, next, mid, end);
 
     return node;
 }
@@ -192,7 +192,7 @@ Kdtree *kdtree_init(const Vector *point, int num)
     self->node = teal_calloc(num_nodes, sizeof(*self->node));
 
     Node *next = self->node;
-    build_nodes(self, &next, 0, num);
+    build_r(self, &next, 0, num);
     assert(next == self->node + num_nodes);
 
     return self;

@@ -94,7 +94,7 @@ static hid_t type_string(size_t size)
     return type;
 }
 
-static int attribute_dims_matchs(hid_t attr, hsize_t dims)
+static int attribute_dims_match(hid_t attr, hsize_t dims)
 {
     int match = 0;
 
@@ -127,7 +127,7 @@ void h5io_attribute_read(const char *name, void *buf, int num, hid_t type, hid_t
     }
 
     hid_t attr = H5Aopen(loc, name, H5P_DEFAULT);
-    if (!attribute_dims_matchs(attr, num)) {
+    if (!attribute_dims_match(attr, num)) {
         teal_error("attribute dims mismatch (%s)", name);
     }
 
