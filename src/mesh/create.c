@@ -551,7 +551,7 @@ Mesh *mesh_create(Vector min_coord, Vector max_coord, Triple num_cells, Triple p
     int ndims = compute_dims(dims, num_cells);
 
     int periods[3] = {periodic.x, periodic.y, periodic.z};
-    int reorder = 1;  // WARN: I have not found a cluster yet which actually does this
+    int reorder = 1;  // only a hint, MPI may keep the ranks
     MPI_Comm comm;
     MPI_Cart_create(sync.comm, ndims, dims, periods, reorder, &comm);
     sync_reinit(comm);

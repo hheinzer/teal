@@ -1,8 +1,8 @@
 SetFactory("OpenCASCADE");
-a = 30; // sweep angle
-b = 1.47601797621980; // semispan
+a = 30; // leading edge sweep angle in degrees
+b = 1.47601797621980; // semispan (root chord is 1)
 c = 0.562; // tip chord
-r = 10; // sphere radius
+r = 10; // radius of farfield
 
 Point(newp) = { 0.0000000, 0.0000000, 0};
 Point(newp) = { 0.0000165, 0.0006914, 0};

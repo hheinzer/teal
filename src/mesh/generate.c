@@ -28,7 +28,8 @@ static void connect_cells(Mesh *mesh)
         }
         if (i >= mesh->cells.num_inner) {
             assert(eptr[i + 1] - eptr[i] < MAX_CELL_NODES + 1);
-            eind[eptr[i + 1]++] = num_nodes++;  // add dummy node to enforce ncommon=3
+            // without this dummy node, METIS connects triangles that share two nodes
+            eind[eptr[i + 1]++] = num_nodes++;
         }
     }
 
@@ -698,6 +699,8 @@ static void compute_cell_offsets(Mesh *mesh)
     teal_free(map);
 }
 
+// Weights of the least-squares gradient, which is solved with a QR decomposition and
+// weighted by the inverse distance (Blazek, section 5.3.4, including the errata).
 static Vector compute_face_weight(Vector delta, const double *r11, const double *r12,
                                   const double *r22, const double *r13,
                                   const double *r23, const double *r33, int idx)
@@ -713,6 +716,7 @@ static Vector compute_face_weight(Vector delta, const double *r11, const double 
     alpha.z =
         (delta.z - (r23[idx] / r22[idx] * delta.y) + (beta * delta.x)) / sq(r33[idx]);
     weight.x += alpha.x;
+    // without neighbors in a direction, e.g. in 2D, its gradient is zero
     if (r22[idx] > tol) {
         weight.x += -r12[idx] / r11[idx] * alpha.y;
         weight.y += alpha.y;
@@ -850,6 +854,7 @@ void mesh_generate(Mesh *mesh)
 
     compute_entity_volumes(mesh);
 
+    // output files store indices as int, so large meshes must be partitioned
     long tot_nodes = mesh->nodes.num;
     sync_sum(&tot_nodes, 1, MPI_LONG);
 

@@ -106,7 +106,7 @@ static void decompose_comm(const Dual *dual, const long *part_, const Grid *grid
     }
     assert(num == degree);
 
-    int reorder = 1;  // WARN: I have not found a cluster yet which actually does this
+    int reorder = 1;  // only a hint, MPI may keep the ranks
     MPI_Comm comm;
     int ret =
         MPI_Dist_graph_create_adjacent(sync.comm, degree, rank, weight, degree, rank,
@@ -399,6 +399,7 @@ static void collect_periodic(Mesh *mesh, Grid *grid)
         for (int j = grid->entities.cell_off[i]; j < grid->entities.cell_off[i + 1];
              j++) {
             assert(dual->xadj[j + 1] - dual->xadj[j] == 2);
+            // the second neighbor is the periodic cell added by dual_periodic
             long adjncy = dual->adjncy[dual->xadj[j] + 1];
             int rank = digitize(&adjncy, dual->dist, sync.size, sizeof(*dual->dist),
                                 compare_long);
@@ -763,6 +764,7 @@ static void remap_entities_node_graph(Grid *grid, const Map *map, int num_nodes)
     int cap = num;
     sync_max(&cap, 1, MPI_INT);
 
+    // negative values mark nodes that are not converted yet
     long *node_idx = teal_calloc(cap, sizeof(*node_idx));
     for (int i = 0; i < num; i++) {
         node_idx[i] = -(grid->entities.node_idx[i] + 1);
@@ -818,6 +820,7 @@ static int partition_nodes(Grid *grid)
     }
     determine_owners(node, node_idx, num_nodes, cap);
 
+    // negate the own rank, so that sorting puts the own nodes first
     int num_inner = 0;
     for (int i = 0; i < num_nodes; i++) {
         if (node[i].rank == sync.rank) {

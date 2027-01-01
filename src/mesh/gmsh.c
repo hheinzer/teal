@@ -852,6 +852,7 @@ static void get_affine_transformation(Matrix *rotation, Vector *translation,
                    matrix_determinant(*rotation));
     }
 
+    // Gmsh maps master to slave, the master needs the inverse
     if (entity->block->entity_tag == entity->link->entity_tag_master) {
         *rotation = matrix_inverse(*rotation);
         *translation = vector_mul(-1, matrix_vector(*rotation, *translation));

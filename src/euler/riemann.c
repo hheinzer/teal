@@ -20,10 +20,10 @@ static double guess_pressure(EulerPrimitive left, EulerPrimitive right, double l
     double qmax = pmax / pmin;
 
     if (qmax <= pvrs_threshold && pmin <= pvrs && pvrs <= pmax) {
-        return pvrs;  // PVRS: pressures are comparable and PVRS lies between them
+        return pvrs;  // primitive variable estimate (pressures are comparable)
     }
 
-    if (pvrs < pmin) {  // two-rarefaction estimate (both sides rarefy)
+    if (pvrs < pmin) {  // two-rarefaction estimate (pressure drops on both sides)
         double ratio = pow(left.pressure / right.pressure, gam[1]);
         double guess = ((ratio * left.velocity.x / left_c) +
                         (right.velocity.x / right_c) + (gam[4] * (ratio - 1))) /
@@ -35,7 +35,7 @@ static double guess_pressure(EulerPrimitive left, EulerPrimitive right, double l
                2;
     }
 
-    // two-shock estimate (both sides shock)
+    // two-shock estimate (all other cases)
     double scale_l = sqrt((gam[5] / left.density) / ((gam[6] * left.pressure) + pvrs));
     double scale_r =
         sqrt((gam[5] / right.density) / ((gam[6] * right.pressure) + pvrs));
@@ -169,6 +169,7 @@ static EulerPrimitive sample(EulerPrimitive left, EulerPrimitive right, double l
 EulerPrimitive euler_riemann(EulerPrimitive left, EulerPrimitive right, double gamma,
                              double loc)
 {
+    // gamma and the constants G1 to G8 of Toro's exact Riemann solver
     double gam[9] = {
         gamma,
         (gamma - 1) / (2 * gamma),

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Build the dependencies of teal in ext/install. Run with "clean" to remove them.
+# Build the dependencies of teal in ext/install. Run with "clean" to remove them, or set
+# NPROC to change the number of parallel jobs.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -49,7 +50,7 @@ if missing parmetis; then
         -DGKLIB_PATH="$prefix" -DMETIS_PATH="$prefix"
 fi
 
-# keep this last, the Makefile checks for libhdf5.a
+# keep this last, the Makefile only checks for libhdf5.a
 if missing hdf5; then
     fetch hdf5 HDFGroup/hdf5 hdf5_1.14.6
     build hdf5 -DCMAKE_C_COMPILER=mpicc -DHDF5_ENABLE_PARALLEL=ON \

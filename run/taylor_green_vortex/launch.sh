@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# usage: sbatch -n <ntasks> launch.sh <resolution> <iters>
+# usage: sbatch -n <ntasks> run/taylor_green_vortex/launch.sh <resolution> <iters>
 #
 #SBATCH --ntasks-per-node=128
 #SBATCH --cpus-per-task=1

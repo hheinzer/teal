@@ -47,6 +47,8 @@ double euler(const Equations *eqns, double *time, void *residual, double max_ste
 double lserk(const Equations *eqns, double *time, void *residual, double max_step,
              double courant, const void *context_)
 {
+    // stage coefficients by space order and number of stages (van Leer, Tai, Powell,
+    // AIAA paper 89-1933, tables 1 to 3)
     static const double alpha_[3][6][7] = {
         {
             {0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000},
@@ -156,6 +158,7 @@ double implicit_euler(const Equations *eqns, double *time, void *residual,
 
     double norm = sync_norm(*newton_residual, num_inner * stride_c);
 
+    // finite-difference step as in newton_krylov of SciPy, but with the L2 norm
     static const double fd_relative = 1e-6;
     double cons_norm = sync_norm(*conserved, num_inner * stride_c);
     double fd_scale = fd_relative * fmax(1, cons_norm) / fmax(1, norm);

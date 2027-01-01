@@ -1,4 +1,4 @@
-# manufactured solution for a trigonometric Euler flow
+# derive the source term of the manufactured solution in euler.c
 from sympy import Matrix, ccode, simplify, sin, symbols
 
 gamma, x, y, z, t, a, b, c = symbols("gamma x[X] x[Y] x[Z] time a b c")

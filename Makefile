@@ -6,21 +6,21 @@ MPICC = OMPI_CC=$(CC) MPICH_CC=$(CC) mpicc
 EXT = ext/install
 LDLIBS = -L$(EXT)/lib -lhdf5 -lparmetis -lmetis -lGKlib -ldl -lm
 
-# default flags
+# common flags
 CFLAGS = -isystem $(EXT)/include -Isrc -std=c99 -g3 \
 		 -Wall -Wextra -Wpedantic -Wshadow -Wwrite-strings -Wconversion \
 		 -Wno-unused-parameter -Wno-unused-function -Wno-sign-conversion \
 		 -Wno-discarded-qualifiers -Wno-unknown-warning-option \
 		 -MMD -MP
 
-# debug or release flags
+# release flags, or debug flags with DEBUG=1
 ifeq ($(DEBUG), 1)
 CFLAGS += -O0 -fno-omit-frame-pointer -fsanitize=address,undefined
 else
 CFLAGS += -O3 -march=native -flto=auto -DNDEBUG -Wno-unused
 endif
 
-# profiling flags
+# additional profiling flags with PROFILE=1
 ifeq ($(PROFILE), 1)
 CFLAGS += -fno-omit-frame-pointer -fno-inline-functions
 endif

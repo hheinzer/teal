@@ -1,4 +1,4 @@
-# manufactured solution for a trigonometric Navier-Stokes flow
+# derive the source term of the manufactured solution in navierstokes.c
 from sympy import Matrix, ccode, simplify, sin, symbols
 
 gamma, mu, prandtl, x, y, z, t, a, b, c = symbols(

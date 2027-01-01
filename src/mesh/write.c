@@ -117,6 +117,7 @@ static void write_mesh_data(const Mesh *mesh, int num_nodes, int num_cells, hid_
 
     h5io_dataset_write("Points", mesh->nodes.coord, num_nodes, 3, H5T_NATIVE_DOUBLE,
                        loc);
+    // only the first rank writes the leading zero
     h5io_dataset_write("Offsets", &offset[!root], num_cells + root, 1, H5T_NATIVE_INT,
                        loc);
     h5io_dataset_write("Connectivity", index, num_indices, 1, H5T_NATIVE_INT, loc);

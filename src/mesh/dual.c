@@ -122,9 +122,7 @@ long *dual_partition(Dual *dual, const Grid *grid)
         teal_error("invalid partition size (%ld)", num_inner[sync.rank]);
     }
 
-    // this should not be necessary since outer cells have a weight of 0, and should
-    // therefore be assigned to same partition as their connected inner cells; do it
-    // anyways to be safe
+    // ParMETIS does not guarantee that outer cells stay with their inner cells
     collect_outer(part, dual, grid);
 
     teal_free(vwgt);
