@@ -26,6 +26,8 @@ dat=${prog}_perf.dat
 out=${prog}_perf.out
 pdf=${prog}_perf.pdf
 
-perf record -F "$frequency" -g -o "$dat" -- mpirun -n "$ntasks" "$@"
+perf record -F "$frequency" -g --user-callchains -o "$dat" -- mpirun -n "$ntasks" "$@"
+[ -s "$dat" ] || exit 1
+
 perf report -i "$dat" --stdio > "$out"
 perf script -i "$dat" | gprof2dot -f perf | dot -Tpdf -o "$pdf"
