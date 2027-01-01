@@ -2,7 +2,6 @@
 #include <limits.h>
 #include <math.h>
 #include <metis.h>
-#include <stdlib.h>
 
 #include "mesh.h"
 #include "reorder.h"
