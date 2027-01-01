@@ -134,7 +134,7 @@ void equations_create_reference(Equations *eqns, Compute *compute);
 void equations_create_properties(Equations *eqns, const char **name,
                                  const double *property, int num);
 
-// Set the spatial order of the reconstruction (1 or 2).
+// Set the spatial order of the reconstruction (1 or 2); viscous fluxes need order 2.
 void equations_set_space_order(Equations *eqns, int space_order);
 
 // Select the convective flux scheme by name.
