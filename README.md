@@ -64,6 +64,30 @@ The resulting VTKHDF files can be opened directly in ParaView.
 
 HDF5, METIS, and ParMETIS are downloaded and built automatically by the first `make`.
 
+## Validation
+
+Teal is compared with exact solutions, reference simulations, and measurements.
+Each case links to its folder, where the README describes the setup and shows the plots.
+
+| case                                                            | equations            | reference                        | result                                    |
+| --------------------------------------------------------------- | -------------------- | -------------------------------- | ----------------------------------------- |
+| [Sine wave](run/sinewave/)                                      | Euler, Navier-Stokes | manufactured solution            | second order                              |
+| [Isentropic vortex](run/isentropic_vortex/)                     | Euler                | exact solution                   | second order                              |
+| [Riemann problems](run/riemann/)                                | Euler                | exact solution                   | all waves at the correct position         |
+| [Supersonic wedge](run/supersonic_wedge/)                       | Euler                | exact solution                   | lift and drag within 1%                   |
+| [Scramjet inlet](run/scramjet_inlet/)                           | Euler                | exact solution                   | pressure and Mach number within 0.2%      |
+| [Blunt body](run/blunt_body/)                                   | Euler                | exact solution, measurements     | pressure and shock distance within 2%     |
+| [Rayleigh-Taylor instability](run/rayleigh_taylor_instability/) | Euler                | linear theory                    | growth rate within 1%                     |
+| [Blasius boundary layer](run/blasius/)                          | Navier-Stokes        | solution of the Blasius equation | velocity within 1.3%                      |
+| [Explosion](run/explosion/)                                     | Euler                | 1D simulation with teal          | 2D and 3D match 1D                        |
+| [Lid-driven cavity](run/lid_driven_cavity/)                     | Navier-Stokes        | incompressible simulation        | velocity within 0.8% of the lid velocity  |
+| [Backward-facing step](run/backward_facing_step/)               | Navier-Stokes        | incompressible simulations       | vortex lengths within the published range |
+| [Cylinder](run/cylinder/)                                       | Navier-Stokes        | incompressible simulation        | Strouhal number within 1%                 |
+| [Sphere](run/sphere/)                                           | Navier-Stokes        | simulation                       | drag within 6%                            |
+| [Taylor-Green vortex](run/taylor_green_vortex/)                 | Navier-Stokes        | simulation with FLEXI            | energy within 0.7% of the initial energy  |
+| [Airfoil](run/airfoil/)                                         | Euler                | XFOIL, measurements              | normal force within 6% of XFOIL           |
+| [Transonic wing](run/transonic_wing/)                           | Euler                | measurements                     | shocks match except close to the root     |
+
 ## Performance
 
 To assess the [strong scaling](https://hpc-wiki.info/hpc/Scaling) of teal, the [Taylor-Green vortex](run/taylor_green_vortex/) test case was run at three resolutions with varying numbers of MPI ranks for a fixed number of iterations.
