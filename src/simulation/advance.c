@@ -119,34 +119,23 @@ double lserk(const Equations *eqns, double *time, void *residual, double max_ste
     return step0;
 }
 
-double implicit_euler(const Equations *eqns, double *time, void *residual,
-                      double max_step, double courant, const void *context_)
+static int newton(const Equations *eqns, const void *conserved0_, void *derivative_,
+                  double time, double step, const NewtonKrylov *context)
 {
-    const NewtonKrylov *context = context_;
     double tol = context->newton_tolerance;
 
     int num_inner = eqns->mesh->cells.num_inner;
     int stride_p = eqns->primitive.stride;
     int stride_c = eqns->conserved.stride;
     double *property = eqns->properties.data;
-    Convert *prim2cons = eqns->conserved.func.convert;
     Convert *cons2prim = eqns->primitive.func.convert;
 
     double (*primitive)[stride_p] = eqns->primitive.data;
     double (*conserved)[stride_c] = eqns->conserved.data;
+    const double (*conserved0)[stride_c] = conserved0_;
+    double (*derivative)[stride_c] = derivative_;
 
-    double step0 = courant * equations_timestep(eqns, primitive);
-    double step = fmin(step0, max_step);
-
-    double (*conserved0)[stride_c] = teal_calloc(num_inner, sizeof(*conserved0));
-    for (int i = 0; i < num_inner; i++) {
-        prim2cons(conserved[i], primitive[i], property);
-    }
-    copy(conserved0, conserved, num_inner, sizeof(*conserved0));
-
-    *time += step;
-    double (*derivative)[stride_c] = teal_calloc(num_inner, sizeof(*derivative));
-    equations_derivative(eqns, primitive, derivative, *time);
+    equations_derivative(eqns, primitive, derivative, time);
 
     double (*newton_residual)[stride_c] =
         teal_calloc(num_inner, sizeof(*newton_residual));
@@ -169,8 +158,8 @@ double implicit_euler(const Equations *eqns, double *time, void *residual,
 
     double (*increment)[stride_c] = teal_calloc(num_inner, sizeof(*increment));
     for (int iter = 0; iter < max_iter && norm > tol_norm; iter++) {
-        gmres(eqns, conserved, derivative, newton_residual, increment, *time, step,
-              norm, fd_scale, context);
+        gmres(eqns, conserved, derivative, newton_residual, increment, time, step, norm,
+              fd_scale, context);
         for (int i = 0; i < num_inner; i++) {
             for (int j = 0; j < stride_c; j++) {
                 conserved[i][j] += increment[i][j];
@@ -178,7 +167,7 @@ double implicit_euler(const Equations *eqns, double *time, void *residual,
             cons2prim(primitive[i], conserved[i], property);
         }
 
-        equations_derivative(eqns, primitive, derivative, *time);
+        equations_derivative(eqns, primitive, derivative, time);
         for (int i = 0; i < num_inner; i++) {
             for (int j = 0; j < stride_c; j++) {
                 newton_residual[i][j] =
@@ -190,15 +179,53 @@ double implicit_euler(const Equations *eqns, double *time, void *residual,
         cons_norm = sync_norm(*conserved, num_inner * stride_c);
         fd_scale = fd_relative * fmax(1, cons_norm) / fmax(1, norm);
     }
-    if (norm > tol_norm) {
-        teal_error("newton solver did not converge (time = %g, norm = %g)", *time,
-                   norm);
-    }
-
-    equations_residual(eqns, derivative, residual);
 
     teal_free(increment);
     teal_free(newton_residual);
+    return norm <= tol_norm;
+}
+
+double implicit_euler(const Equations *eqns, double *time, void *residual,
+                      double max_step, double courant, const void *context)
+{
+    int num_inner = eqns->mesh->cells.num_inner;
+    int stride_p = eqns->primitive.stride;
+    int stride_c = eqns->conserved.stride;
+    double *property = eqns->properties.data;
+    Convert *prim2cons = eqns->conserved.func.convert;
+    Convert *cons2prim = eqns->primitive.func.convert;
+
+    double (*primitive)[stride_p] = eqns->primitive.data;
+    double (*conserved)[stride_c] = eqns->conserved.data;
+
+    double step0 = courant * equations_timestep(eqns, primitive);
+    double step = fmin(step0, max_step);
+
+    double (*conserved0)[stride_c] = teal_calloc(num_inner, sizeof(*conserved0));
+    for (int i = 0; i < num_inner; i++) {
+        prim2cons(conserved[i], primitive[i], property);
+    }
+    copy(conserved0, conserved, num_inner, sizeof(*conserved0));
+
+    double (*derivative)[stride_c] = teal_calloc(num_inner, sizeof(*derivative));
+    double min_step = 1e-3 * step;
+    while (!newton(eqns, conserved0, derivative, *time + step, step, context)) {
+        if (step < min_step) {
+            teal_error("newton solver did not converge (time = %g, step = %g)",
+                       *time + step, step);
+        }
+
+        // repeat with half the step, which is easier to solve
+        step /= 2;
+        copy(conserved, conserved0, num_inner, sizeof(*conserved));
+        for (int i = 0; i < num_inner; i++) {
+            cons2prim(primitive[i], conserved[i], property);
+        }
+    }
+
+    *time += step;
+    equations_residual(eqns, derivative, residual);
+
     teal_free(derivative);
     teal_free(conserved0);
     return step0;
